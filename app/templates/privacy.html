@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, 'Privacy Policy.', 'How the website handles appointment requests and related information.') }}
+<section class="section"><div class="wrap prose">
+  {% if whatsapp_consultations %}
+  <h2>Consultation requests via WhatsApp</h2>
+  <p>When you continue to WhatsApp, this site validates your name, mobile number, and preferred consultation date, session and time. It uses them to open a draft message addressed to the clinic. The consultation form does not save these details in the website’s appointment database or your session cookie. Review the draft in WhatsApp before sending it. Information you send is handled by the clinic and WhatsApp under their applicable privacy practices.</p>
+  {% endif %}
+  <h2>Online form and dashboard requests</h2>
+  {% if demo %}<p>This demonstration stores preset synthetic patient information along with the selected service, preferred date and session, consent time and request status. It does not send appointment notifications.</p>
+  {% elif intake %}<p>To manage your request, the site collects your name, mobile number, optional email address, selected service, preferred date and session, and consent. The site records a reference, status and submission time. Authorised staff can use the information to review and follow up on your request.</p>
+  {% else %}<p>The online form currently does not accept patient information. Call the clinic to arrange a visit.</p>{% endif %}
+  <p>Keep medical records, symptoms and prescriptions out of the appointment form. Contact the clinic directly if you need to discuss medical information.</p>
+  <h2>Storage and access</h2><p>Requests made through the online dashboard form are stored in a database and accessed by authorised clinic administrators. The configured retention period is {{ retention_days }} days from creation. The scheduled maintenance job removes expired records when run. Backup copies follow the clinic’s backup retention schedule.</p>
+  <p>When enabled, email alerts tell staff to check the dashboard and contain no patient details. The dashboard uses a session cookie to sign staff in. The appointment form uses a session cookie to help keep submissions secure. A short-lived, keyed representation of the network address helps limit repeated requests.</p>
+  <h2>Third-party links</h2><p>Google Maps and review links open a third-party service. If an embedded map is enabled, its provider receives information needed to display the map. Use of those services is governed by their privacy terms.</p>
+  <h2>Questions and requests</h2><p>Call <a href="tel:{{ phone }}">{{ clinic.phone }}</a> to ask about this notice or request correction or deletion of information you submitted.</p>
+</div></section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, "We're Here to Help.", 'Call for appointment enquiries, diagnostic service availability and help finding the clinic.', 'Contact & Directions') }}
+<section class="section" id="hours"><div class="wrap">{{ ui.contact_card(clinic, phone, hours, directions, gallery) }}</div></section>
+<section class="section tinted"><div class="wrap faq-layout"><div><h2>Before You Visit</h2></div>{{ ui.accordion([faqs[0], faqs[4], faqs[6]]) }}</div></section>
+{% endblock %}

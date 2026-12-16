@@ -1,0 +1,52 @@
+@font-face {
+  font-family: Manrope;
+  src: url("../fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Playfair Display;
+  src: url("../fonts/playfair-display-latin-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  --navy: #102c37;
+  --midnight: #0b2029;
+  --midnight-deep: #071820;
+  --teal: #25746e;
+  --teal-dark: #155952;
+  --mint: #e2efea;
+  --paper: #f6f4ed;
+  --canvas: #fdfcf9;
+  --white: #fff;
+  --ink: #152e37;
+  --ink-soft: #485d63;
+  --muted: #5c7076;
+  --line: #dce3db;
+  --gold: #f5b942;
+  --champagne: #edcc97;
+  --champagne-light: #ffdfa9;
+  --brass: #8b5c29;
+  --on-dark: #cddcd9;
+  --error: #8c252f;
+  --font-heading: Manrope, Inter, system-ui, sans-serif;
+  --font-accent: "Playfair Display", Georgia, serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --radius: 26px;
+  --radius-sm: 13px;
+  --shadow: 0 12px 36px #102c3712;
+  --shadow-raised: 0 22px 52px #102c3722;
+  --max-width: 1260px;
+  --gutter: clamp(19px, 4.1vw, 64px);
+  --section: clamp(56px, 7.3vw, 108px);
+}

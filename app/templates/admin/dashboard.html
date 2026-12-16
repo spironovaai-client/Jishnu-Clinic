@@ -1,0 +1,32 @@
+{% extends 'admin/layout.html' %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <div class="section-head"><div><h1>Appointments</h1>{% if demo %}<p>Demonstration workspace · synthetic requests</p>{% endif %}</div></div>
+  <div class="stats" aria-label="Appointment totals"><article><h2>Total</h2><strong>{{ total }}</strong></article>{% for status in statuses %}<article><h2>{{ status | title }}</h2><strong>{{ counts.get(status, 0) }}</strong></article>{% endfor %}</div>
+  <div class="staff-panel">
+    <form class="filters" action="/admin/appointments" method="get">
+      <div class="field"><label for="q">Reference or patient name</label><input type="search" name="q" id="q" value="{{ values.q }}" maxlength="100"></div>
+      <div class="field"><label for="filter-service">Service</label><select id="filter-service" name="service"><option value="">All services</option>{% for s in services %}<option value="{{ s.slug }}"{% if values.service == s.slug %} selected{% endif %}>{{ s.short }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="filter-status">Status</label><select id="filter-status" name="status"><option value="">All statuses</option>{% for option in statuses %}<option value="{{ option }}"{% if values.status == option %} selected{% endif %}>{{ option | title }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="date_from">Preferred date from</label><input id="date_from" name="date_from" type="date" value="{{ values.date_from }}"></div>
+      <div class="field"><label for="date_to">Preferred date to</label><input id="date_to" name="date_to" type="date" value="{{ values.date_to }}"></div>
+      <div class="filter-buttons"><button class="btn btn-primary" type="submit">Filter {{ ui.icon('search') }}</button><a class="text-link" href="/admin/appointments">Clear</a></div>
+    </form>
+    {% if rows %}
+    <div class="table-scroll" role="region" aria-label="Appointment requests" tabindex="0"><table>
+      <thead><tr><th scope="col">Reference</th><th scope="col">Patient</th><th scope="col">Service</th><th scope="col">Preferred visit</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+      <tbody>{% for row in rows %}<tr>
+        <td><strong>{{ row.reference }}</strong><small>Received {{ row.created_at | clinic_date }}</small></td>
+        <td>{{ row.full_name }}<small>{{ row.phone }}</small></td><td>{{ lookup[row.service].name if row.service in lookup else row.service }}</td>
+        <td>{{ row.preferred_date.isoformat() }}<small>{{ sessions[row.preferred_session] }}</small></td>
+        <td><span class="status-chip status-{{ row.status }}">{{ row.status | title }}</span></td>
+        <td><form method="post" action="/admin/appointments/{{ row.id }}/status" class="status-form"><input type="hidden" name="csrf" value="{{ csrf }}"><select name="status" aria-label="Status for {{ row.reference }}">{% for option in statuses %}<option value="{{ option }}"{% if row.status == option %} selected{% endif %}>{{ option | title }}</option>{% endfor %}</select><button class="btn btn-outline" type="submit">Save</button></form><a class="text-link" href="/admin/appointments/{{ row.id }}/edit">Edit details</a></td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="empty-results">No appointment requests match the current filters.</p>{% endif %}
+    {% if last > 1 %}<nav class="pagination" aria-label="Appointment pages">
+      {% if current > 1 %}<a href="?{{ query }}&amp;p={{ current - 1 }}">Previous</a>{% endif %}<span>Page {{ current }} of {{ last }}</span>{% if current < last %}<a href="?{{ query }}&amp;p={{ current + 1 }}">Next</a>{% endif %}
+    </nav>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

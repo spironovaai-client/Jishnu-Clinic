@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% block head %}<link rel="preload" href="/static/fonts/playfair-display-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>{% endblock %}
+{% block scripts %}
+<script defer src="/static/vendor/gsap.min.js"></script>
+<script defer src="/static/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/static/vendor/SplitText.min.js"></script>
+<script defer src="/static/vendor/lenis.min.js"></script>
+<script defer src="/static/js/animations.min.js"></script>
+{% endblock %}
+{% block body_start %}
+<dialog class="home-intro" data-home-intro aria-label="Welcome to {{ clinic.brand }}">
+  <div class="home-intro-scene" aria-hidden="true">
+    <div class="home-intro-emblem">
+      <span class="brand-mark"><img src="{{ clinic.branding.logo }}" width="116" height="116" alt=""></span>
+    </div>
+    {{ ui.pulse('home-intro-pulse') }}
+    <p class="home-intro-name">{{ clinic.brand }}</p>
+  </div>
+  <button type="button" class="home-intro-skip" autofocus>Skip intro {{ ui.icon('arrow-right') }}</button>
+</dialog>
+<script src="{{ static_asset_url('/static/js/home-intro.min.js') }}"></script>
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div data-hero>{{ ui.label('Neighbourhood healthcare in ' + clinic.area, true) }}</div>
+      <h1><span class="hero-line"><span>Compassionate Care.</span></span><span class="hero-line"><span><em>Better Health.</em></span></span></h1>
+      <p class="hero-description" data-hero>Family physician consultations and diagnostic services in {{ clinic.location }}. Request a visit for yourself or your family.</p>
+      <div class="actions hero-actions"><span data-hero>{{ ui.button('Request Appointment', '/appointment', 'champagne') }}</span><span data-hero>{{ ui.button('Explore Services', '/services', 'light-outline', 'arrow-right') }}</span></div>
+      <a class="hero-call" data-hero href="tel:{{ phone }}"><span>{{ ui.icon('phone') }}</span> {{ clinic.phone }}</a>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-frame" data-hero-image>
+        <picture>
+          <source type="image/avif" srcset="/static/images/hero/consultation-male-doctor-sm.avif 560w, /static/images/hero/consultation-male-doctor.avif 1200w" sizes="(max-width: 760px) 93vw, (max-width: 1300px) 47vw, 610px">
+          <img src="/static/images/hero/consultation-male-doctor.webp" srcset="/static/images/hero/consultation-male-doctor-sm.webp 560w, /static/images/hero/consultation-male-doctor.webp 1200w" sizes="(max-width: 760px) 93vw, (max-width: 1300px) 47vw, 610px" width="1200" height="900" fetchpriority="high" alt="Illustration of a male doctor listening attentively to an older woman during a consultation">
+        </picture>
+        <span class="hero-stock">Illustrative image</span>
+      </div>
+      <div class="hero-note" data-hero-note><span class="hero-note-icon">{{ ui.icon('heart-handshake') }}</span><div><strong>Family healthcare</strong><span>Consultations &amp; diagnostics</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="quick-access" aria-label="Quick healthcare access">
+  <div class="wrap access-grid">
+    {% for glyph, title, text, link in [
+      ('stethoscope','Doctor Consultation','Meet ' + clinic.doctor.name,'/doctor'),
+      ('activity','Diagnostic Services','Explore scans and tests','/services#diagnostics'),
+      ('calendar-days','Request Appointment','Send a visit enquiry','/appointment'),
+      ('map-pin','Get Directions','Find our clinic in ' + clinic.area,directions)
+    ] %}
+    <a class="access-card" href="{{ link }}"><span class="tile-icon">{{ ui.icon(glyph) }}</span><span><strong>{{ title }}</strong><small>{{ text }}</small></span>{{ ui.action_arrow('external' if link == directions else 'forward') }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section clinic-intro">
+  <div class="wrap split about-split">
+    <div class="clinic-collage" data-reveal="image">
+      {% if gallery %}
+      <figure><img src="/static/images/clinic/consultation-detail.webp" srcset="/static/images/clinic/consultation-detail-sm.webp 430w, /static/images/clinic/consultation-detail.webp 682w" sizes="(max-width: 760px) 82vw, 40vw" width="682" height="750" loading="lazy" decoding="async" alt="Physician's chair and white coat in the supplied consultation room image"><figcaption>{{ 'Supplied clinic image' if demo else 'Consultation room' }}</figcaption></figure>
+      <a class="collage-inset" href="/gallery" aria-label="Explore clinic signage">{{ ui.clinic_image(gallery[3], '230px') }}</a>
+      {% else %}
+      <div class="clinic-graphic">{{ ui.icon('building-2') }}{{ ui.pulse() }}</div>
+      {% endif %}
+    </div>
+    <div class="section-copy" data-reveal>
+      {{ ui.label('About ' + clinic.brand) }}
+      <h2>Healthcare That <em class="editorial-emphasis">Puts You First.</em></h2>
+      <p class="lead">{{ clinic.intro }}</p>
+      <ul class="checklist">{% for item in ['Personalised Medical Consultations','Convenient Diagnostic Services','Accessible Neighbourhood Healthcare'] %}<li>{{ ui.icon('check') }}{{ item }}</li>{% endfor %}</ul>
+      {{ ui.button('Discover Our Clinic', '/about') }}
+    </div>
+  </div>
+</section>
+
+<section class="section doctor-section">
+  <div class="wrap split doctor-split">
+    <div class="section-copy" data-reveal>
+      {{ ui.label('Meet Your Doctor') }}
+      <h2>Healthcare with <em class="editorial-emphasis">a Personal Touch.</em></h2>
+      <h3>{{ clinic.doctor.name }}</h3>
+      <p class="credential">{{ clinic.doctor.qualifications | join(' · ') }}</p>
+      <p class="doctor-role">{{ clinic.doctor.designation }}</p>
+      <p>{{ clinic.doctor.bio }}</p>
+      <div class="actions">{{ ui.button('View Doctor Profile', '/doctor') }}{{ ui.button('Request a Consultation', '/appointment?service=general-physician', 'outline') }}</div>
+    </div>
+    {{ ui.doctor_art(clinic) }}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head" data-reveal><div>{{ ui.label('Our Services') }}<h2>Healthcare Services <em class="editorial-emphasis">Under One Roof.</em></h2></div>{{ ui.button('Explore All Services', '/services', 'outline') }}</div>
+    <p class="image-note">Service images are illustrative.</p>
+    {{ ui.service_grid(services, 'bento') }}
+  </div>
+</section>
+
+<section class="diagnostic-spotlight" aria-labelledby="diagnostic-heading" data-diagnostics>
+  <div class="wrap diagnostic-layout">
+    <div class="diagnostic-intro">
+      {{ ui.label('Diagnostics in ' + clinic.area, true) }}
+      <h2 id="diagnostic-heading">Convenient Access to <em class="editorial-emphasis">Diagnostic Services.</em></h2>
+      <p>Explore the diagnostic services available at {{ clinic.brand }} and contact the clinic for further information.</p>
+      {{ ui.button('Ask About Availability', 'tel:' + phone, 'light-outline', 'phone') }}
+      {{ ui.pulse('diagnostic-pulse') }}
+    </div>
+    <div class="diagnostic-story">
+    {% for item in diagnostics %}
+      <article class="diagnostic-item" data-diagnostic>
+        <figure>{{ ui.service_image(item) }}<figcaption>Illustrative photo</figcaption></figure>
+        <div>
+          <span class="tile-icon">{{ ui.icon(item.icon) }}</span>
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.description }}</p>
+          <a class="text-link" href="/services/{{ item.slug }}">Explore {{ item.short }} {{ ui.action_arrow() }}</a>
+        </div>
+      </article>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head" data-reveal><div>{{ ui.label('Why Choose ' + clinic.brand) }}<h2>Healthcare Close to Home.</h2></div></div>
+    <div class="features">
+      {% for glyph, title, text in [
+        ('stethoscope','Family Physician Consultations','Discuss everyday health concerns with ' + clinic.doctor.name + '.'),
+        ('activity','Diagnostic Services','Enquire about ultrasound, ECG, X-ray and lab tests.'),
+        ('heart-handshake','Patient-Focused Approach','Share your questions and discuss what comes next.'),
+        ('map-pin','Convenient Location','Find the clinic in ' + clinic.location + '.'),
+        ('calendar-days','Easy Appointment Enquiry','Request a visit online or call the clinic directly.'),
+        ('scan-line','Medical and Diagnostic Care','Explore consultation and diagnostic options in one place.')
+      ] %}
+      <article data-reveal><span class="tile-icon">{{ ui.icon(glyph) }}</span><h3>{{ title }}</h3><p>{{ text }}</p></article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section tinted">
+  <div class="wrap">
+    <div class="section-head" data-reveal><div>{{ ui.label('Planning Your Visit') }}<h2>Your Healthcare Journey, Made Simple.</h2></div></div>
+    <ol class="journey" data-timeline>
+      {% for title, text in [
+        ('Request an Appointment','Choose a service, preferred date and session.'),
+        ('Receive Clinic Confirmation','Wait for the clinic to confirm your request before visiting.'),
+        ('Visit the Clinic','Bring any relevant reports or documents the clinic requests.'),
+        ('Follow Your Doctor’s Advice','Ask about next steps or follow-up arrangements during your visit.')
+      ] %}
+      <li data-reveal><span class="step">0{{ loop.index }}</span><h3>{{ title }}</h3><p>{{ text }}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% if rating %}
+<section class="section rating-section" aria-labelledby="patient-feedback-heading">
+  <div class="wrap rating-card" data-reveal>
+    <div class="rating-intro">
+      <h2 id="patient-feedback-heading">Patient Feedback <em class="editorial-emphasis">on Google.</em></h2>
+      <p>{{ 'Demo rating based on the supplied screenshot.' if not rating.verified else 'Rating at the time of verification.' }}</p>
+      {% if rating.verified and rating.url %}{{ ui.button('View Reviews on Google', rating.url, 'light-outline') }}{% endif %}
+    </div>
+    <div class="rating-summary">
+      <p class="rating-score"><strong>{{ rating.score }}</strong> <span>out of 5</span></p>
+      <div class="rating-detail">
+        <div class="rating-stars" aria-hidden="true">
+          {% for index in range(5) %}
+          {% set fill = rating.score - index %}
+          {% if 0 < fill < 1 %}
+          <svg class="icon rating-star rating-star-partial" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="rating-star-fill">
+                <stop offset="{{ fill | round(3) }}" stop-color="currentColor"/>
+                <stop offset="{{ fill | round(3) }}" stop-color="var(--rating-star-empty)"/>
+              </linearGradient>
+            </defs>
+            <use href="/static/icons/lucide.svg#star"/>
+          </svg>
+          {% else %}
+          {{ ui.icon('star', 'rating-star rating-star-full' if fill >= 1 else 'rating-star') }}
+          {% endif %}
+          {% endfor %}
+        </div>
+        <p><strong>{{ rating.count }}</strong> {{ 'review' if rating.count == 1 else 'reviews' }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if gallery %}
+<section class="section"><div class="wrap">
+  <div class="section-head" data-reveal><div>{{ ui.label('Clinic Gallery') }}<h2>A Look Inside <em class="editorial-emphasis">Our Clinic.</em></h2></div>{{ ui.button('Browse the Gallery', '/gallery', 'outline') }}</div>
+  {% if demo %}<p class="image-note">Supplied clinic imagery for the demonstration.</p>{% endif %}
+  {{ ui.gallery_grid(gallery[:3]) }}
+</div></section>
+{% endif %}
+
+<section class="section tinted"><div class="wrap faq-layout">
+  <div class="section-copy" data-reveal>{{ ui.label('Patient Information') }}<h2>Frequently Asked Questions.</h2><p>Find out how to request an appointment, plan your visit and reach the clinic.</p>{{ ui.button('Patient Information', '/patient-information', 'outline') }}</div>
+  {{ ui.accordion(faqs) }}
+</div></section>
+
+{{ ui.cta(phone, clinic) }}
+<section class="section contact-section" id="hours"><div class="wrap"><div class="section-head" data-reveal><div>{{ ui.label('Contact & Directions') }}<h2>We're Here to Help.</h2></div></div>{{ ui.contact_card(clinic, phone, hours, directions, gallery) }}</div></section>
+{% endblock %}

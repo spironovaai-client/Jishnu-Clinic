@@ -1,0 +1,132 @@
+{% macro icon(name, class='') -%}
+<svg class="icon {{ class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/static/icons/lucide.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro action_arrow(direction='forward') -%}
+{% set glyphs = {'forward':'arrow-right', 'external':'arrow-up-right', 'back':'arrow-right'} %}
+<span class="action-arrow action-arrow-{{ direction }}" aria-hidden="true">{{ icon(glyphs[direction]) }}</span>
+{%- endmacro %}
+
+{% macro brand_logo(clinic) -%}
+{% set name = clinic.brand.split(' ', 1) %}
+<a class="brand-logo" href="/">
+  <span class="brand-mark" aria-hidden="true"><img src="{{ clinic.branding.logo }}" width="56" height="56" alt=""></span>
+  <span class="brand-label"><strong>{{ name[0] }}</strong>{% if name | length > 1 %}
+    <small>{{ name[1] }}</small>{% endif %}</span><span class="sr-only"> home</span>
+</a>
+{%- endmacro %}
+
+{% macro button(label, href, kind='primary', glyph='arrow-right') -%}
+<a class="btn btn-{{ kind }}" href="{{ href }}">{{ label }}{% if glyph == 'arrow-right' %}{{ action_arrow('external' if href.startswith(('https://', 'http://')) else 'forward') }}{% elif glyph == 'arrow-up-right' %}{{ action_arrow('external') }}{% elif glyph %}{{ icon(glyph) }}{% endif %}</a>
+{%- endmacro %}
+
+{% macro label(text, light=false) -%}
+<p class="eyebrow{% if light %} eyebrow-light{% endif %}"><span aria-hidden="true"></span>{{ text }}</p>
+{%- endmacro %}
+
+{% macro pulse(class='') -%}
+<svg class="pulse {{ class }}" viewBox="0 0 480 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true" fill="none"><path d="M0 65h118l18-13 15 13h39l21-47 23 91 23-66 15 22h41l16-13 18 13h133" pathLength="1"/></svg>
+{%- endmacro %}
+
+{% macro clinic_image(item, sizes='(max-width: 700px) 90vw, 42vw', class='') -%}
+<img class="{{ class }}" src="/static/images/clinic/{{ item.file }}-sm.webp" srcset="/static/images/clinic/{{ item.file }}-sm.webp 520w, /static/images/clinic/{{ item.file }}.webp {{ item.width }}w" sizes="{{ sizes }}" width="{{ item.width }}" height="{{ item.height }}" loading="lazy" decoding="async" alt="{{ item.alt }}">
+{%- endmacro %}
+
+{% macro service_image(item, sizes='(max-width: 700px) 90vw, 36vw', class='') -%}
+<img class="{{ class }}" src="/static/images/services/{{ item.image }}-sm.webp" srcset="/static/images/services/{{ item.image }}-sm.webp 520w, /static/images/services/{{ item.image }}.webp 1200w" sizes="{{ sizes }}" width="1200" height="800" loading="lazy" decoding="async" alt="Illustrative image for {{ item.name }}">
+{%- endmacro %}
+
+{% macro service_grid(items, class='') -%}
+<div class="service-grid {{ class }}">
+  {% for item in items %}
+  <article class="service-card" data-reveal>
+    <div class="service-media">{{ service_image(item) }}<span class="tile-icon">{{ icon(item.icon) }}</span></div>
+    <div class="service-body">
+      <h3><a href="/services/{{ item.slug }}">{{ item.name }}</a></h3>
+      <p>{{ item.description }}</p>
+      <a class="text-link" href="/services/{{ item.slug }}">Learn more<span class="sr-only"> about {{ item.name }}</span> {{ action_arrow() }}</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro accordion(items) -%}
+<div class="accordion">
+  {% for faq in items %}
+  <details{% if loop.first %} open{% endif %}>
+    <summary><span>{{ faq.question }}</span><span class="faq-icon">{{ icon('plus') }}</span></summary>
+    <div class="faq-answer"><p>{{ faq.answer }}</p></div>
+  </details>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro doctor_art(clinic) -%}
+<div class="doctor-art" data-reveal>
+  {% if clinic.doctor.portrait %}
+  <img src="/static/{{ clinic.doctor.portrait }}" width="700" height="700" loading="lazy" alt="{{ clinic.doctor.name }}">
+  {% else %}
+  {{ pulse('doctor-pulse') }}
+  <div class="doctor-monogram" aria-label="{{ clinic.doctor.name }} monogram">{{ clinic.doctor.initials }}</div>
+  {% endif %}
+  <span class="doctor-mark" aria-hidden="true">{{ icon('stethoscope') }}</span>
+</div>
+{%- endmacro %}
+
+{% macro gallery_grid(items) -%}
+<div class="gallery-grid">
+  {% for image in items %}
+  <figure data-reveal>
+    <a class="gallery-thumb" href="/static/images/clinic/{{ image.file }}.webp" data-gallery data-caption="{{ image.name }}">
+      {{ clinic_image(image, '(max-width: 600px) 90vw, 32vw') }}<span class="gallery-expand">{{ action_arrow('external') }}</span>
+    </a>
+    <figcaption>{{ image.name }}</figcaption>
+  </figure>
+  {% endfor %}
+</div>
+<dialog class="lightbox" aria-label="Clinic gallery image viewer" data-lightbox>
+  <div class="lightbox-toolbar"><p data-caption-text aria-live="polite"></p><button class="icon-button" type="button" data-close aria-label="Close gallery">{{ icon('x') }}</button></div>
+  <div class="lightbox-body"><button class="icon-button" type="button" data-prev aria-label="Previous image">{{ icon('arrow-right', 'icon-reverse') }}</button><img alt="" data-lightbox-image><button class="icon-button" type="button" data-next aria-label="Next image">{{ icon('arrow-right') }}</button></div>
+</dialog>
+{%- endmacro %}
+
+{% macro contact_card(clinic, phone, hours, directions, gallery) -%}
+<div class="contact-layout" data-reveal>
+  <div class="contact-card">
+    <h3>{{ clinic.name }}</h3>
+    <div class="contact-row">{{ icon('map-pin') }}<address>{{ clinic.address }}</address></div>
+    <div class="contact-row">{{ icon('phone') }}<a href="tel:{{ phone }}">{{ clinic.phone }}</a></div>
+    <div class="contact-row">{{ icon('clock-3') }}<p>{{ hours }}</p></div>
+    <div class="actions">{{ button('Get Directions', directions, 'primary', 'navigation') }}{{ button('Call Now', 'tel:' + phone, 'outline', 'phone') }}</div>
+  </div>
+  {% if clinic.map_embed_url %}
+  <iframe class="location-visual" title="Map for {{ clinic.brand }}" width="640" height="405" src="{{ clinic.map_embed_url }}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+  {% elif gallery %}
+  <a class="location-visual" href="{{ directions }}">
+    {{ clinic_image(gallery[3]) }}
+    <span>{{ icon('map-pin') }} Open in Google Maps {{ action_arrow('external') }}</span>
+  </a>
+  {% else %}
+  <a class="location-visual location-fallback" href="{{ directions }}">{{ icon('map-pin') }}<span>Open in Google Maps {{ action_arrow('external') }}</span></a>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro cta(phone, clinic) -%}
+<section class="section section-cta">
+  <div class="wrap cta-panel" data-reveal>
+    {{ pulse('cta-pulse') }}
+    <div><h2>Take the Next Step Towards Better Health.</h2><p>Contact {{ clinic.brand }} to arrange your consultation or enquire about diagnostic services.</p></div>
+    <div class="actions">{{ button('Request Appointment', '/appointment', 'champagne') }}{{ button('Call the Clinic', 'tel:' + phone, 'light-outline', 'phone') }}</div>
+  </div>
+</section>
+{%- endmacro %}
+
+{% macro breadcrumb(crumbs) -%}
+{% if crumbs %}<nav class="crumbs" aria-label="Breadcrumb"><ol>{% for name, url in crumbs %}<li>{% if loop.last %}<span aria-current="page">{{ name }}</span>{% else %}<a href="{{ url }}">{{ name }}</a>{{ icon('chevron-right') }}{% endif %}</li>{% endfor %}</ol></nav>{% endif %}
+{%- endmacro %}
+
+{% macro banner(crumbs, heading, description, kicker='', class='') -%}
+<header class="page-banner{% if class %} {{ class }}{% endif %}"><div class="wrap">{{ breadcrumb(crumbs) }}{% if kicker %}{{ label(kicker) }}{% endif %}<h1>{{ heading }}</h1><p>{{ description }}</p></div>{{ pulse('banner-pulse') }}</header>
+{%- endmacro %}

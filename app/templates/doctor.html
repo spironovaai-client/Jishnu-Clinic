@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, clinic.doctor.name, clinic.doctor.designation, 'Our Doctor') }}
+<section class="section"><div class="wrap split doctor-split">
+  {{ ui.doctor_art(clinic) }}
+  <div class="section-copy" data-reveal>
+    <h2>Healthcare with a Personal Touch.</h2><p class="lead">{{ clinic.doctor.bio }}</p>
+    <h3>Qualifications</h3><ul class="qualifications">{% for item in clinic.doctor.qualifications %}<li>{{ item }}</li>{% endfor %}</ul>
+    <h3>Consultations &amp; sonology</h3><ul class="checklist">
+      <li>{{ ui.icon('stethoscope') }}<a href="/services/general-physician">General physician consultations</a></li>
+      <li>{{ ui.icon('heart-handshake') }}<a href="/services/family-physician">Family physician consultations</a></li>
+      <li>{{ ui.icon('scan-line') }}<a href="/services/ultrasound">Sonology services</a></li>
+    </ul>
+    <div class="actions">{{ ui.button('Request a Consultation','/appointment?service=general-physician') }}{{ ui.button('Call the Clinic','tel:' + phone,'outline','phone') }}</div>
+  </div>
+</div></section>
+{% endblock %}

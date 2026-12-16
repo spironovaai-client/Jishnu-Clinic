@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% from 'components/fields.html' import hint %}
+{% block content %}
+{{ ui.banner(crumbs, 'Request a Consultation.', 'Choose a preferred date and time. Send your request through WhatsApp for the clinic to confirm.', 'Appointments', 'consultation-banner') }}
+<section class="section appointment-section consultation-section">
+  <div class="wrap form-layout consultation-layout">
+    <div class="form-card consultation-card">
+      <div class="consultation-form-heading">
+        <div><h2>Your consultation details</h2><p>The clinic will use these details to arrange your visit.</p></div>
+        <span class="tile-icon">{{ ui.icon('calendar-days') }}</span>
+      </div>
+      {% if errors %}
+      <div class="notice notice-error" role="alert">{{ ui.icon('alert-circle') }}<p>{{ errors.get('form', 'Check the highlighted fields and try again.') }}</p></div>
+      {% endif %}
+      <form method="post" action="/appointment/whatsapp" data-consultation>
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div hidden><label for="website">Website</label><input name="website" id="website" tabindex="-1" autocomplete="off"></div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="full_name">Patient Full Name</label>
+            <input id="full_name" name="full_name" autocomplete="name" value="{{ values.get('full_name', '') }}" minlength="2" maxlength="100" required{% if errors.full_name %} aria-invalid="true" aria-describedby="full_name-error"{% endif %}>
+            {{ hint(errors, 'full_name') }}
+          </div>
+          <div class="field">
+            <label for="phone">Mobile Number</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" value="{{ values.get('phone', '') }}" maxlength="40" required{% if errors.phone %} aria-invalid="true" aria-describedby="phone-error"{% endif %}>
+            {{ hint(errors, 'phone') }}
+          </div>
+          <div class="field full">
+            <label for="preferred_date">Preferred Consultation Date</label>
+            <input id="preferred_date" name="preferred_date" type="date" value="{{ values.get('preferred_date', '') }}" min="{{ date_min }}" max="{{ date_max }}" required{% if errors.preferred_date %} aria-invalid="true" aria-describedby="preferred_date-error"{% endif %}>
+            {{ hint(errors, 'preferred_date') }}
+          </div>
+          <div class="field">
+            <label for="preferred_session">Preferred Session</label>
+            <select id="preferred_session" name="preferred_session" required{% if errors.preferred_session %} aria-invalid="true" aria-describedby="preferred_session-error"{% endif %}>
+              <option value="">Select a session</option>
+              {% for key, window in windows.items() %}
+              <option value="{{ key }}"{% if values.get('preferred_session') == key %} selected{% endif %}>{{ window.name }} · {{ window.hours }}</option>
+              {% endfor %}
+              <option value="any"{% if values.get('preferred_session') == 'any' %} selected{% endif %}>No preference</option>
+            </select>
+            {{ hint(errors, 'preferred_session') }}
+          </div>
+          <div class="field">
+            <label for="preferred_time">Preferred Consultation Time <span>Optional</span></label>
+            <select id="preferred_time" name="preferred_time" aria-describedby="preferred-time-note{% if errors.preferred_time %} preferred_time-error{% endif %}"{% if errors.preferred_time %} aria-invalid="true"{% endif %}>
+              <option value="">Any available time</option>
+              {% for key, window in windows.items() %}
+              <optgroup label="{{ window.name }}" data-session="{{ key }}">
+                {% for value, label in window.times %}
+                <option value="{{ value }}"{% if values.get('preferred_time') == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+            <small id="preferred-time-note">All times are in IST.</small>
+            {{ hint(errors, 'preferred_time') }}
+          </div>
+        </div>
+        <div class="consent consultation-consent">
+          <input id="consent" name="consent" type="checkbox" value="true" required{% if values.get('consent') in ['true', true, 'on'] %} checked{% endif %}{% if errors.consent %} aria-invalid="true" aria-describedby="consent-error"{% endif %}>
+          <div><label for="consent">I agree to share these details with {{ clinic.brand }} via WhatsApp.</label> <a href="/privacy-policy">Privacy Policy</a>{{ hint(errors, 'consent') }}</div>
+        </div>
+        <div class="consultation-action">
+          <button class="btn btn-primary" type="submit">Continue to WhatsApp {{ ui.action_arrow('external') }}</button>
+          <p>Review the message and tap <strong>Send</strong> in WhatsApp.</p>
+        </div>
+      </form>
+    </div>
+    <aside class="info-card appointment-help consultation-help" aria-labelledby="consultation-doctor">
+      <span class="tile-icon">{{ ui.icon('stethoscope') }}</span>
+      {{ ui.label('Physician consultation', true) }}
+      <h2 id="consultation-doctor">{{ clinic.doctor.name }}</h2>
+      <p>General Physician</p>
+      <h3 class="consultation-hours-title">Consultation hours <span>IST</span></h3>
+      <dl class="consultation-hours">
+        {% for window in windows.values() %}
+        <div><dt>{{ window.name }}</dt><dd>{{ window.hours }}</dd></div>
+        {% endfor %}
+      </dl>
+      <p class="consultation-confirmation">{{ ui.icon('circle-check') }} Wait for the clinic to confirm your request before visiting.</p>
+      <div class="consultation-phone"><span>Clinic WhatsApp</span><strong>{{ whatsapp_number }}</strong></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

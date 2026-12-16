@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-banner service-banner"><div class="wrap">
+  {{ ui.breadcrumb(crumbs) }}
+  <div class="split"><div>{{ ui.label(service.category) }}<h1>{{ service.name }}</h1><p>{{ service.description }}</p><div class="actions">{{ ui.button('Request Appointment','/appointment?service=' + service.slug,'champagne') }}{{ ui.button('Call Now','tel:' + phone,'light-outline','phone') }}</div></div>
+  <figure class="article-photo">{{ ui.service_image(service) }}<figcaption>Illustrative photo</figcaption></figure></div>
+</div></header>
+<section class="section"><div class="wrap split content-split">
+  <div class="section-copy"><h2>About This Service</h2><p class="lead">{{ service.overview }}</p></div>
+  <aside class="info-card"><span class="tile-icon">{{ ui.icon(service.icon) }}</span><h3>Planning Your Visit</h3><p>{{ service.visit }}</p><p>{{ hours }}</p><a class="text-link" href="tel:{{ phone }}">{{ clinic.phone }} {{ ui.icon('phone') }}</a></aside>
+</div></section>
+<section class="section tinted"><div class="wrap faq-layout"><div><h2>Common Questions</h2></div>{{ ui.accordion([{'question': service.question, 'answer': service.answer}, {'question':'Is my online request confirmed immediately?', 'answer':'Wait for the clinic to confirm your request before visiting.'}]) }}</div></section>
+<section class="section"><div class="wrap"><div class="section-head"><div><h2>Related Services</h2></div>{{ ui.button('All Services','/services','outline') }}</div>{{ ui.service_grid(related, 'compact') }}</div></section>
+{% endblock %}

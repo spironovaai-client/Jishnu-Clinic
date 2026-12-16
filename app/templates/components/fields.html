@@ -1,0 +1,23 @@
+{% macro hint(errors, key) -%}
+{% if errors.get(key) %}<small class="field-error" id="{{ key }}-error">{{ errors[key] }}</small>{% endif %}
+{%- endmacro %}
+{% macro detail_fields(services, sessions, values, errors, demo, date_min='', date_max='') -%}
+<div class="field-grid">
+  <div class="field full"><label for="full_name">Patient full name</label>
+    <input id="full_name" name="full_name" value="{{ values.get('full_name', '') }}" autocomplete="name" maxlength="100" required{% if demo %} readonly{% endif %}{% if errors.full_name %} aria-invalid="true" aria-describedby="full_name-error"{% endif %}>{{ hint(errors, 'full_name') }}</div>
+  <div class="field"><label for="phone">Mobile number</label>
+    <input id="phone" name="phone" type="tel" value="{{ values.get('phone', '') }}" autocomplete="tel" maxlength="40" required{% if demo %} readonly{% endif %}{% if errors.phone %} aria-invalid="true" aria-describedby="phone-error"{% endif %}>{{ hint(errors, 'phone') }}</div>
+  <div class="field"><label for="email">Email address <span>Optional</span></label>
+    <input id="email" name="email" type="email" value="{{ values.get('email') or '' }}" autocomplete="email" maxlength="254"{% if demo %} readonly{% endif %}{% if errors.email %} aria-invalid="true" aria-describedby="email-error"{% endif %}>{{ hint(errors, 'email') }}</div>
+  <div class="field full"><label for="service">Service required</label>
+    <select id="service" name="service" required{% if errors.service %} aria-invalid="true" aria-describedby="service-error"{% endif %}>
+      <option value="">Select a service</option>{% for item in services %}<option value="{{ item.slug }}"{% if values.get('service') == item.slug %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+    </select>{{ hint(errors, 'service') }}</div>
+  <div class="field"><label for="preferred_date">Preferred date</label>
+    <input id="preferred_date" name="preferred_date" type="date" value="{{ values.get('preferred_date', '') }}" required{% if date_min %} min="{{ date_min }}" max="{{ date_max }}"{% endif %}{% if errors.preferred_date %} aria-invalid="true" aria-describedby="preferred_date-error"{% endif %}>{{ hint(errors, 'preferred_date') }}</div>
+  <div class="field"><label for="preferred_session">Preferred session</label>
+    <select id="preferred_session" name="preferred_session" required{% if errors.preferred_session %} aria-invalid="true" aria-describedby="preferred_session-error"{% endif %}>
+      {% for value, name in sessions.items() %}<option value="{{ value }}"{% if values.get('preferred_session', 'any') == value %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>{{ hint(errors, 'preferred_session') }}</div>
+</div>
+{%- endmacro %}

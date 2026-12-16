@@ -1,0 +1,9 @@
+[
+  {"question":"Where is Jishnu Health Centre located?","answer":"{address}"},
+  {"question":"How can I request an appointment?","answer":"Use the consultation request form or call {phone}. Wait for confirmation from the clinic before visiting."},
+  {"question":"Who is the doctor at Jishnu Clinic?","answer":"{doctor} is the {designation}."},
+  {"question":"What diagnostic services are available?","answer":"The clinic lists {diagnostics}. Contact the clinic for availability."},
+  {"question":"What are the clinic consultation timings?","answer":"{hours}"},
+  {"question":"Do I need to prepare before an ultrasound or laboratory test?","answer":"Preparation depends on the scan or test. Contact the clinic for instructions before your visit."},
+  {"question":"How can I contact the clinic?","answer":"Call {phone} for appointments, directions and other enquiries."}
+]

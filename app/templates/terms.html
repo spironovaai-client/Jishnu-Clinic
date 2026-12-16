@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, 'Terms of Use.', 'Terms for using the ' + clinic.brand + ' website and appointment request service.') }}
+<section class="section"><div class="wrap prose">
+  <h2>Website information</h2><p>{{ clinic.disclaimer }}</p>
+  <h2>Appointment enquiries</h2><p>A consultation request shares your preferences when you send the prepared WhatsApp message. Wait for clinic confirmation before arranging your visit. Call the clinic for service availability and diagnostic preparation.</p>
+  <h2>Using the site</h2><p>Submit accurate contact details when the live form is enabled. If requesting an appointment on someone’s behalf, obtain their permission. Send only the information requested in the form.</p>
+  <h2>External services</h2><p>External directions and review links are provided for convenience. Their providers maintain those services and their terms.</p>
+  <h2>Contact</h2><p>For questions, call <a href="tel:{{ phone }}">{{ clinic.phone }}</a>.</p>
+</div></section>
+{% endblock %}

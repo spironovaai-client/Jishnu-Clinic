@@ -1,0 +1,90 @@
+{% import 'components/ui.html' as ui %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="theme-color" content="#0b2029">
+  <meta name="robots" content="{{ 'noindex, nofollow' if noindex else 'index, follow' }}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ clinic.brand }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ origin }}{{ clinic.branding.social_image }}">
+  <meta property="og:image:alt" content="{{ clinic.branding.social_alt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{ static_asset_url(clinic.branding.favicon) }}" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/vendor/bootstrap-grid.min.css">
+  <link rel="stylesheet" href="{{ static_asset_url('/static/css/site.min.css') }}">
+  {% if schema %}<script type="application/ld+json">{{ schema | tojson }}</script>{% endif %}
+  {% block head %}{% endblock %}
+  <script defer src="{{ static_asset_url('/static/js/main.min.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block body_start %}{% endblock %}
+<a class="skip-link" href="#main">Skip to content</a>
+{% block site_header %}
+<div class="topbar"><div class="wrap topbar-inner">
+  <a href="{{ directions }}">{{ ui.icon('map-pin') }} {{ clinic.location }}</a>
+  <div>
+    <a class="topbar-hours" href="/contact#hours">{{ ui.icon('clock-3') }} Clinic timings enquiry</a>
+    <a href="tel:{{ phone }}">{{ ui.icon('phone') }} {{ clinic.phone }}</a>
+  </div>
+</div></div>
+<header class="site-header" data-header>
+  <div class="wrap nav-shell">
+    {{ ui.brand_logo(clinic) }}
+    <nav class="main-nav" aria-label="Main navigation">
+      {% for path, name in nav %}
+      {% if path == '/services' %}
+      <details class="services-menu">
+        <summary{% if current_path.startswith('/services') %} class="active"{% endif %}>Services {{ ui.icon('chevron-down') }}</summary>
+        <div class="services-dropdown">
+          <a class="dropdown-all" href="/services">View all services {{ ui.action_arrow() }}</a>
+          {% for item in services %}<a href="/services/{{ item.slug }}">{{ ui.icon(item.icon) }} {{ item.name }}</a>{% endfor %}
+        </div>
+      </details>
+      {% else %}
+      <a href="{{ path }}"{% if current_path == path %} aria-current="page"{% endif %}>{{ name }}</a>
+      {% endif %}
+      {% endfor %}
+    </nav>
+    <a class="btn btn-primary nav-appointment" href="/appointment">{{ ui.icon('calendar-days') }} Request Appointment</a>
+    <details class="mobile-nav">
+      <summary aria-label="Mobile navigation">{{ ui.icon('menu', 'menu-open') }}{{ ui.icon('x', 'menu-close') }}</summary>
+      <nav aria-label="Mobile navigation">
+        {% for path, name in nav %}<a href="{{ path }}"{% if current_path == path %} aria-current="page"{% endif %}>{{ name }} {{ ui.action_arrow() }}</a>{% endfor %}
+        {{ ui.button('Request Appointment', '/appointment') }}
+      </nav>
+    </details>
+  </div>
+</header>
+{% endblock %}
+<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+{% block site_footer %}
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-intro">{{ ui.brand_logo(clinic) }}<p>Family physician consultations and diagnostic services in {{ clinic.location }}.</p></div>
+      <div><h2>Quick links</h2><a href="/about">About Us</a><a href="/doctor">Our Doctor</a><a href="/gallery">Gallery</a><a href="/patient-information">Patient Information</a><a href="/appointment">Request Appointment</a></div>
+      <div><h2>Our services</h2>{% for item in services %}<a href="/services/{{ item.slug }}">{{ item.short }}</a>{% endfor %}</div>
+      <div><h2>Find us</h2><address>{{ clinic.address }}</address><a href="tel:{{ phone }}">{{ clinic.phone }}</a><a href="/contact">Contact &amp; Directions {{ ui.action_arrow() }}</a></div>
+    </div>
+    <p class="footer-disclaimer">{{ clinic.disclaimer }}</p>
+    <div class="footer-bottom"><span>© {{ year }} {{ clinic.brand }}</span><div><a href="/privacy-policy">Privacy Policy</a><a href="/terms">Terms of Use</a></div><a href="{{ clinic.developer_url }}">Designed &amp; Developed by Spironova AI LLP</a></div>
+  </div>
+</footer>
+<aside class="mobile-actions" aria-label="Quick clinic actions">
+  <a href="tel:{{ phone }}">{{ ui.icon('phone') }}Call</a>
+  <a href="{{ directions }}">{{ ui.icon('navigation') }}Directions</a>
+  <a href="/appointment">{{ ui.icon('calendar-days') }}Appointment</a>
+</aside>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, 'Healthcare Services Under One Roof.', 'Explore consultations, scans and tests at ' + clinic.brand + ' in ' + clinic.area + '.', 'Our Services') }}
+<section class="section"><div class="wrap"><div class="section-head"><div><h2>Physician Consultations</h2></div></div><p class="image-note">Service images are illustrative.</p>{{ ui.service_grid(services[:2], 'two-up') }}</div></section>
+<section class="section tinted" id="diagnostics"><div class="wrap"><div class="section-head"><div><h2>Diagnostic Services</h2><p>Contact the clinic for availability and any preparation instructions.</p></div></div>{{ ui.service_grid(diagnostics, 'two-up') }}</div></section>
+{{ ui.cta(phone, clinic) }}
+{% endblock %}

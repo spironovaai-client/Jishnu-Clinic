@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="section"><div class="wrap"><div class="error-panel">
+  <span class="tile-icon">{{ ui.icon('circle-help') }}</span>
+  <p class="eyebrow">Error {{ code }}</p><h1>{{ page_title }}</h1>
+  {% if detail %}<p>{{ detail }}</p>
+  {% elif code == 404 %}<p>The page you requested may have moved.</p>
+  {% elif code == 403 %}<p>Your session may have expired. Return to the previous page and try again.</p>
+  {% else %}<p>Please try again later or call the clinic if you need help.</p>{% endif %}
+  <div class="actions">{{ ui.button('Back to Home','/') }}{{ ui.button('Call the Clinic','tel:' + phone,'outline','phone') }}</div>
+</div></div></section>
+{% endblock %}

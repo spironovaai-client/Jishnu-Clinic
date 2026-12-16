@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, 'A Look Inside Our Clinic.', 'See the consultation space and clinic signage in ' + clinic.area + '.', 'Clinic Gallery') }}
+<section class="section"><div class="wrap">
+  {% if gallery %}
+  {% if demo %}<p class="image-note">Supplied clinic imagery for the demonstration. Please contact the clinic to confirm current timings.</p>{% endif %}
+  {{ ui.gallery_grid(gallery) }}
+  {% else %}<div class="info-card"><h2>Planning Your Visit?</h2><p>Find the clinic address and contact information.</p>{{ ui.button('Contact & Directions','/contact') }}</div>{% endif %}
+</div></section>
+{{ ui.cta(phone, clinic) }}
+{% endblock %}

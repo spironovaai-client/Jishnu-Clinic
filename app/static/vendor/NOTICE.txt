@@ -1,0 +1,3 @@
+Bootstrap 5.3.8 (grid build) — https://github.com/twbs/bootstrap — MIT
+GSAP, ScrollTrigger and SplitText 3.14.2 — https://gsap.com/standard-license — GSAP Standard License
+Lenis 1.3.17 — https://github.com/darkroomengineering/lenis — MIT

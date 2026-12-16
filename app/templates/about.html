@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, 'Your Neighbourhood Healthcare Centre in ' + clinic.area + '.', clinic.intro, 'About ' + clinic.brand) }}
+<section class="section"><div class="wrap split">
+  {% if gallery %}<figure class="article-photo" data-reveal="image">{{ ui.clinic_image(gallery[2]) }}<figcaption>{{ 'Supplied clinic image for the demonstration' if demo else gallery[2].name }}</figcaption></figure>
+  {% else %}<div class="clinic-graphic">{{ ui.icon('building-2') }}{{ ui.pulse() }}</div>{% endif %}
+  <div class="section-copy" data-reveal><h2>Healthcare That Puts You First.</h2><p>We help people in {{ clinic.area }} arrange consultations and enquire about diagnostic services. If you have questions about availability or what to bring, call the clinic before you visit.</p>
+  <ul class="checklist"><li>{{ ui.icon('check') }}General and family physician consultations</li><li>{{ ui.icon('check') }}Ultrasound, ECG, X-ray and laboratory services</li><li>{{ ui.icon('check') }}Appointment and timing enquiries by phone</li></ul>
+  {{ ui.button('Meet Your Doctor', '/doctor') }}</div>
+</div></section>
+<section class="section tinted"><div class="wrap"><div class="section-head"><div><h2>Medical and Diagnostic Services</h2></div>{{ ui.button('See All Services', '/services', 'outline') }}</div><p class="image-note">Service images are illustrative.</p>{{ ui.service_grid([services[1], services[2], services[5]], 'compact') }}</div></section>
+<section class="section"><div class="wrap"><div class="section-head"><div><h2>Visit Us in {{ clinic.area }}</h2></div></div>{{ ui.contact_card(clinic, phone, hours, directions, gallery) }}</div></section>
+{{ ui.cta(phone, clinic) }}
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "name": "Jishnu Health Centre – Jishnu Clinic",
+  "brand": "Jishnu Health Centre",
+  "branding": {
+    "logo": "/static/images/branding/glossy-logo.webp",
+    "favicon": "/static/images/branding/glossy-favicon.svg",
+    "social_image": "/static/images/branding/glossy-social.jpg",
+    "social_alt": "Jishnu Health Centre logo with a silver J, a gold medical cross and a blue hand"
+  },
+  "description": "Jishnu Health Centre in Perungudi, Chennai offers family physician consultations, ultrasound, ECG, X-ray and laboratory services. Contact the clinic for appointments and enquiries.",
+  "area": "Perungudi",
+  "location": "Perungudi, Chennai",
+  "address": "First Floor, No. 49, 1st Main Road, Phase 2, Thirumalai Nagar Annexe, Perungudi, Chennai, Tamil Nadu – 600096, India.",
+  "postal_address": {"streetAddress": "First Floor, No. 49, 1st Main Road, Phase 2, Thirumalai Nagar Annexe, Perungudi", "addressLocality": "Chennai", "addressRegion": "Tamil Nadu", "postalCode": "600096", "addressCountry": "IN"},
+  "phone": "+91 98842 39777",
+  "doctor": {"name": "Dr. H. Anand", "initials": "HA", "qualifications": ["MBBS", "FCIP", "FIS"], "designation": "Consultant Family Physician & Consultant Sonologist", "portrait": "", "bio": "Dr. H. Anand provides family physician consultations and sonology services at Jishnu Health Centre, Perungudi."},
+  "consultation_booking": {
+    "whatsapp_number": "+91 98842 39777",
+    "interval_minutes": 15,
+    "windows": {
+      "morning": {"start":"11:00", "end":"13:00"},
+      "evening": {"start":"18:00", "end":"21:00"}
+    }
+  },
+  "hours": null,
+  "hours_enquiry": "Please contact the clinic to confirm consultation and diagnostic service timings.",
+  "rating": {"score": 4.6, "count": 87, "verified": false, "url": ""},
+  "map_url": "",
+  "map_embed_url": "",
+  "developer_url": "https://www.spironova-ai.com/",
+  "intro": "Jishnu Health Centre in Perungudi provides family physician consultations and diagnostic services, helping individuals and families access everyday healthcare conveniently.",
+  "disclaimer": "The information provided on this website is for general informational purposes and does not replace professional medical advice. Appointment requests are subject to confirmation by the clinic. For a medical emergency, contact emergency services or visit the nearest emergency department."
+}

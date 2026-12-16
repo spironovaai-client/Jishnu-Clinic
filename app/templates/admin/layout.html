@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block bodyclass %}staff-body{% endblock %}
+{% block site_header %}
+<header class="staff-header"><div class="wrap">{{ ui.brand_logo(clinic) }}<a href="/admin" class="text-link">Clinic Dashboard {{ ui.icon('clipboard-list') }}</a>
+{% if request.url.path != '/admin/login' %}
+<form action="/admin/logout" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-outline" type="submit">Sign out {{ ui.icon('log-out') }}</button></form>
+{% endif %}</div></header>
+{% endblock %}
+{% block site_footer %}{% endblock %}

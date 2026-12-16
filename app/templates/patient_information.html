@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, 'Plan Your Visit.', 'Find information about appointment requests, clinic timings and what to ask before coming in.', 'Patient Information') }}
+<section class="section"><div class="wrap features">
+  <article><span class="tile-icon">{{ ui.icon('calendar-days') }}</span><h2 class="card-title">Request a Visit</h2><p>Choose your preferred date and time. Send the request via WhatsApp and wait for clinic confirmation before visiting.</p><a class="text-link" href="/appointment">Request Appointment {{ ui.action_arrow() }}</a></article>
+  <article><span class="tile-icon">{{ ui.icon('clipboard-list') }}</span><h2 class="card-title">Prepare for Your Visit</h2><p>Bring any relevant reports or documents requested by the clinic. Call for preparation instructions specific to a scan or test.</p><a class="text-link" href="/services">Explore Services {{ ui.action_arrow() }}</a></article>
+  <article><span class="tile-icon">{{ ui.icon('navigation') }}</span><h2 class="card-title">Find the Clinic</h2><p>{{ clinic.address }}</p><a class="text-link" href="{{ directions }}">Get Directions {{ ui.action_arrow('external') }}</a></article>
+</div></section>
+<section class="section tinted"><div class="wrap faq-layout"><div><h2>Frequently Asked Questions</h2></div>{{ ui.accordion(faqs) }}</div></section>
+{{ ui.cta(phone, clinic) }}
+{% endblock %}
