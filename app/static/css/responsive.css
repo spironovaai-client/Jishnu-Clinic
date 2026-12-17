@@ -46,7 +46,6 @@
   .hero-description { margin-block: 13px 19px; }
   .hero-visual { margin-inline: 4px 9px; }
   .hero-frame { aspect-ratio: 1.25; }
-  .hero-call { margin-top: 12px; }
   .hero-note { bottom: 13px; }
   .hero-stock { top: 12px; right: 12px; bottom: auto; }
   .quick-access { margin-top: -30px; }
@@ -97,8 +96,10 @@
   .hero-actions { gap: 8px; }
   .hero-actions .action-arrow { --arrow-size: 21px; }
   .hero-actions .btn-champagne { gap: 7px; padding-inline: 10px; }
-  .hero-actions .btn-light-outline { gap: 6px; border-color: transparent; padding-inline: 4px; font-size: .79rem; }
-  .hero-actions .btn-light-outline:hover { border-color: #ffffff55; }
+  .hero-actions .btn-light-outline { gap: 6px; font-size: .81rem; }
+  .hero-contact { gap: 0 12px; }
+  .hero-call { gap: 6px; font-size: .83rem; }
+  .hero-call > span { width: 29px; height: 29px; }
   .service-grid:not(.bento), .features, .field-grid, .filters { grid-template-columns: minmax(0,1fr); }
   .bento > .service-card, .bento > .service-card:nth-child(-n+2) { grid-column: 1/-1; }
   .service-media { height: 175px; }

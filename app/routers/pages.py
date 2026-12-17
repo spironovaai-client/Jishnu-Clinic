@@ -11,6 +11,7 @@ def home(request: Request):
 
 @router.get("/about", include_in_schema=False)
 @router.get("/doctor", include_in_schema=False)
+@router.get("/medical-certificates", include_in_schema=False)
 @router.get("/gallery", include_in_schema=False)
 @router.get("/patient-information", include_in_schema=False)
 @router.get("/contact", include_in_schema=False)

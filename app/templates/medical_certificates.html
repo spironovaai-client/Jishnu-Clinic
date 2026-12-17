@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+{{ ui.banner(crumbs, certificates.title, certificates.tagline) }}
+<section class="section" id="certificate-enquiry" aria-labelledby="certificate-enquiry-heading">
+  <div class="wrap">
+    <div class="certificate-panel info-card" data-reveal>
+      <div class="section-copy">
+        <h2 id="certificate-enquiry-heading">Enquire About a Certificate</h2>
+        <p>{{ certificates.description }}</p>
+        <p class="doctor-role"><a href="/doctor">{{ doctor.name }}</a>, {{ doctor.registration_title }} · Medical Registration No. {{ doctor.registration_number }}</p>
+      </div>
+      <div class="actions">
+        {{ ui.button('WhatsApp Enquiry', certificate_whatsapp, 'primary', 'message-circle') }}
+        {{ ui.button('Call Now', 'tel:' + phone, 'outline', 'phone') }}
+      </div>
+    </div>
+    <div class="section-head certificate-categories"><div><h2>Certificate Enquiry Categories</h2></div></div>
+    <div class="features">
+      {% for category in certificates.categories %}
+      <article data-reveal>
+        <span class="tile-icon">{{ ui.icon(category.icon) }}</span>
+        <h3>{{ category.title }}</h3>
+        <p>{{ category.description }}</p>
+        {% set published_items = category['items'] | selectattr('published', 'defined') | selectattr('published', 'sameas', true) | list %}
+        {% if published_items %}
+        <ul class="checklist card-checklist">
+          {% for item in published_items %}<li>{{ ui.icon('check') }}{{ item.name }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <aside class="info-card certificate-notice" aria-labelledby="certificate-notice-heading">
+      <span class="tile-icon">{{ ui.icon('circle-help') }}</span>
+      <div><h2 id="certificate-notice-heading">Before You Request a Certificate</h2><p>{{ certificates.disclaimer }}</p></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

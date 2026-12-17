@@ -1,12 +1,14 @@
+import json
 import re
 from datetime import timedelta
 from html import unescape
 from concurrent.futures import ThreadPoolExecutor
+from xml.etree import ElementTree
 
 import pytest
 from sqlalchemy import func, select
 
-from app.content import SERVICES
+from app.content import CERTIFICATES, SERVICES
 from app.database import utcnow
 from app.models import AdminSession, Appointment, RateBucket
 from app.presentation import PAGES
@@ -39,6 +41,9 @@ def test_public_page(demo, path):
     assert "<h1" in response.text
     assert 'name="robots" content="noindex, nofollow"' in response.text
     assert 'href="tel:+919884239777"' in response.text
+    assert "Open 24 Hours · Monday to Sunday" in response.text
+    assert "11:00 AM – 1:00 PM" not in response.text
+    assert "6:00 PM – 9:00 PM" not in response.text
     assert "Content-Security-Policy" in response.headers
 
 def test_public_utilities_and_errors(demo):
@@ -56,6 +61,51 @@ def test_public_utilities_and_errors(demo):
     assert client.get("/services/unknown").status_code == 404
     assert client.get("/admin", follow_redirects=False).headers["location"] == "/admin/login"
     assert client.post("/admin/appointments/1/status", data={}).status_code == 403
+
+def test_certificate_page_requires_explicit_approval_for_each_item(demo, monkeypatch):
+    _, client = demo
+    path = "/medical-certificates"
+    categories = CERTIFICATES["categories"]
+    response = client.get(path)
+    assert all(category["title"].replace("&", "&amp;") in response.text for category in categories)
+    assert "Official birth and death registration certificates" in response.text
+    first, second = categories[0]["items"][:2]
+    assert f"<li>{first['name']}" not in response.text
+    assert second["name"] not in response.text
+    monkeypatch.setitem(second, "published", True)
+    response = client.get(path)
+    assert f">{second['name']}</li>" in response.text
+    assert f">{first['name']}</li>" not in response.text
+
+
+def test_local_search_metadata_and_canonical_sitemap(db_url):
+    origin = "https://clinic.example.com"
+    with app_client(db_url, base_url=origin, demo_mode=False, indexing_enabled=True) as (_,client):
+        for path in ("/", "/doctor", "/services", "/services/ultrasound", "/medical-certificates"):
+            response = client.get(path)
+            assert response.status_code == 200
+            html = response.text
+            assert f'<link rel="canonical" href="{origin}{path}">' in html
+            assert 'name="robots" content="index, follow"' in html
+            assert 'name="twitter:title"' in html and 'property="og:title"' in html
+            assert "Medical Registration No. 65446" in html
+            data = json.loads(re.search(r'<script type="application/ld\+json">([^<]+)', html)[1])
+            by_type = {node["@type"]: node for node in data["@graph"] if isinstance(node["@type"], str)}
+            doctor = next(node for node in data["@graph"] if node["@id"].endswith("#doctor"))
+            assert {"Person", "Physician"} <= set(doctor["@type"])
+            assert doctor["identifier"]["value"] == "65446"
+            assert {credential["name"] for credential in doctor["hasCredential"]} == {"MBBS", "FCIP", "FIS"}
+            clinic_hours = by_type["MedicalClinic"]["openingHoursSpecification"]
+            assert (clinic_hours["opens"], clinic_hours["closes"], len(clinic_hours["dayOfWeek"])) == ("00:00", "23:59", 7)
+            assert "openingHoursSpecification" not in doctor
+            assert by_type["MedicalClinic"]["address"]["postalCode"] == "600096"
+            assert by_type["WebPage"]["url"] == origin + path
+            if path != "/":
+                assert by_type["BreadcrumbList"]["itemListElement"][-1]["item"] == origin + path
+        assert f"Sitemap: {origin}/sitemap.xml" in client.get("/robots.txt").text
+        locs = [item.text for item in ElementTree.fromstring(client.get("/sitemap.xml").content).iterfind(".//{*}loc")]
+        assert origin + "/medical-certificates" in locs
+        assert len(locs) == len(set(locs))
 
 def test_demo_sanitises_identity_and_deduplicates(demo):
     app, client = demo

@@ -1,6 +1,11 @@
 {% extends 'base.html' %}
 {% block content %}
-{{ ui.banner(crumbs, "We're Here to Help.", 'Call for appointment enquiries, diagnostic service availability and help finding the clinic.', 'Contact & Directions') }}
-<section class="section" id="hours"><div class="wrap">{{ ui.contact_card(clinic, phone, hours, directions, gallery) }}</div></section>
+{{ ui.banner(crumbs, "We're Here to Help.", 'Call or use WhatsApp for appointment enquiries, diagnostic service availability and help finding the clinic.', '24/7 Clinic' if clinic.availability.weekly_24_hours_confirmed else 'Contact & Directions') }}
+<section class="section" id="hours"><div class="wrap">
+  {{ ui.contact_card(clinic, phone, hours, directions, gallery, general_whatsapp) }}
+  {% if clinic.organization_licence.verified %}
+  <p class="clinic-licence"><strong>Organization licence:</strong> {{ clinic.organization_licence.description }}{% if clinic.organization_licence.number %} · {{ clinic.organization_licence.number }}{% endif %}</p>
+  {% endif %}
+</div></section>
 <section class="section tinted"><div class="wrap faq-layout"><div><h2>Before You Visit</h2></div>{{ ui.accordion([faqs[0], faqs[4], faqs[6]]) }}</div></section>
 {% endblock %}

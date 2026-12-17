@@ -1,5 +1,5 @@
 import os
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 import socket
 from threading import Thread
@@ -14,7 +14,7 @@ from app.config import Settings
 from app.content import SERVICES
 from app.main import create_app, migrate
 from app.presentation import PAGES
-from app.schemas.appointment import clinic_today
+from app.schemas.appointment import CLINIC_TIMEZONE, clinic_today
 from tests.conftest import PASSWORD, USERNAME, add_admin
 
 @pytest.fixture(scope="module")
@@ -89,12 +89,12 @@ def test_home_intro_can_be_skipped_with_keyboard(browser, browser_site):
     finally:
         page.close()
 
-@pytest.mark.parametrize("width,height", [(320,740),(375,812),(390,844),(430,932),(768,1024),(1440,900),(1920,1080),(2560,1440)])
+@pytest.mark.parametrize("width,height", [(320,740),(375,812),(390,844),(425,932),(768,1024),(1024,768),(1440,900),(1920,1080),(2560,1440)])
 def test_home_at_viewports(browser, browser_site, width, height):
     page = browser.new_page(viewport={"width":width,"height":height}, reduced_motion="reduce")
     errors = monitor(page)
     assert page.goto(browser_site).status == 200
-    expect(page.get_by_role("heading", level=1)).to_contain_text("Better Health.")
+    expect(page.get_by_role("heading", level=1)).to_have_text("Comprehensive Healthcare for You and Your Family")
     page.locator(".hero-frame img").wait_for()
     page.wait_for_function("() => document.querySelector('.hero-frame img').naturalWidth > 0")
     page.evaluate("document.fonts.ready")
@@ -107,6 +107,17 @@ def test_home_at_viewports(browser, browser_site, width, height):
         if target:
             Path(target).mkdir(parents=True, exist_ok=True)
             page.screenshot(path=f"{target}/home-{width}.png")
+    for path in ("/doctor", "/services", "/medical-certificates"):
+        assert page.goto(browser_site + path).status == 200
+        page.evaluate("document.fonts.ready")
+        assert page.evaluate("document.documentElement.scrollWidth") <= width, (path, width)
+        expect(page.get_by_role("heading", level=1)).to_be_visible()
+        if width == 1024:
+            brand = page.locator(".nav-shell > .brand-logo").bounding_box()
+            nav = page.locator(".main-nav").bounding_box()
+            appointment = page.locator(".nav-appointment").bounding_box()
+            assert brand["x"] + brand["width"] <= nav["x"]
+            assert nav["x"] + nav["width"] <= appointment["x"]
     assert not errors
     page.close()
 
@@ -138,7 +149,9 @@ def test_public_links_and_images(browser, browser_site):
             elif url.scheme == "tel":
                 assert url.path == "+919884239777"
             else:
-                assert url.netloc in {"www.google.com","www.spironova-ai.com"}
+                assert url.netloc in {"www.google.com","www.spironova-ai.com","wa.me"}
+                if url.netloc == "wa.me":
+                    assert url.path == "/919884239777"
     assert expected == seen
     assert not errors
     page.close()
@@ -172,11 +185,18 @@ def test_navigation_gallery_and_accordion(browser, browser_site):
     mobile.locator(".mobile-nav summary").click()
     mobile.locator(".mobile-nav nav").get_by_role("link", name="About Us").click()
     expect(mobile).to_have_url(browser_site+"/about")
+    mobile.locator(".mobile-nav summary").click()
+    mobile.locator(".mobile-nav nav").get_by_role("link", name="Medical Certificates").click()
+    expect(mobile).to_have_url(browser_site+"/medical-certificates")
+    expect(mobile.locator(".features article")).to_have_count(6)
+    assert "medical certificate examination" in parse_qs(urlsplit(
+        mobile.get_by_role("link", name="WhatsApp Enquiry", exact=True).get_attribute("href"),
+    ).query)["text"][0]
     mobile.goto(browser_site+"/patient-information")
-    question = mobile.get_by_text("What are the clinic consultation timings?", exact=True)
+    question = mobile.get_by_text("What are the clinic’s opening hours?", exact=True)
     question.click()
     expect(question.locator("../..")).to_have_attribute("open","")
-    expect(question.locator("../..").get_by_text("Please contact the clinic", exact=False)).to_be_visible()
+    expect(question.locator("../..").get_by_text("Open 24 Hours · Monday to Sunday", exact=True)).to_be_visible()
     assert mobile.locator(".mobile-actions a").count() == 3
     assert not errors
     mobile.close()
@@ -184,7 +204,7 @@ def test_navigation_gallery_and_accordion(browser, browser_site):
 def test_no_javascript_appointment_and_staff(browser, browser_site):
     page = browser.new_page(java_script_enabled=False, viewport={"width":390,"height":844})
     page.goto(browser_site)
-    expect(page.get_by_role("heading", name="Compassionate Care. Better Health.")).to_be_visible()
+    expect(page.get_by_role("heading", name="Comprehensive Healthcare for You and Your Family")).to_be_visible()
     page.goto(browser_site + "/appointment?service=ultrasound")
     expect(page.get_by_text("Demonstration mode")).to_be_visible()
     expect(page.get_by_label("Patient full name")).to_have_value("Demo Patient")
@@ -227,22 +247,19 @@ def test_whatsapp_handoff_and_consultation_dropdown(browser, browser_site, javas
 
     page.route("**/appointment/whatsapp", capture_handoff)
     errors = monitor(page)
+    today = clinic_today()
+    page.clock.set_fixed_time(datetime.combine(today, time(12, 1), tzinfo=CLINIC_TIMEZONE))
     page.goto(browser_site + "/appointment")
     page.get_by_label("Patient Full Name").fill("Browser Test")
     page.get_by_label("Mobile Number").fill("9000000001")
-    page.get_by_label("Preferred Consultation Date").fill((clinic_today() + timedelta(days=1)).isoformat())
-    session = page.get_by_label("Preferred Session")
+    date = page.get_by_label("Preferred Consultation Date")
     time_menu = page.get_by_label("Preferred Consultation Time", exact=False)
-    session.select_option("morning")
     if javascript:
-        assert time_menu.locator("option[value='18:00']").count() == 0
-        time_menu.select_option("11:30")
-        session.select_option("evening")
-        expect(time_menu).to_have_value("")
-        assert time_menu.locator("option[value='11:30']").count() == 0
-    else:
-        session.select_option("evening")
-    time_menu.select_option("18:30")
+        date.fill(today.isoformat())
+        assert time_menu.locator("option[value='00:00']").count() == 0
+    date.fill((today + timedelta(days=1)).isoformat())
+    assert time_menu.locator("option").count() == 97
+    time_menu.select_option("00:00")
     page.get_by_label("I agree to share these details", exact=False).check()
     page.get_by_role("button", name="Continue to WhatsApp").click()
     expect(page.get_by_text("WhatsApp handoff captured")).to_be_visible()
@@ -250,6 +267,6 @@ def test_whatsapp_handoff_and_consultation_dropdown(browser, browser_site, javas
     url = urlsplit(draft_urls[0])
     assert url.netloc == "wa.me" and url.path == "/919884239777"
     text = parse_qs(url.query)["text"][0]
-    assert "Browser Test" in text and "Evening" in text and "6:30 PM" in text
+    assert "Browser Test" in text and "12:00 AM" in text
     assert not errors
     page.close()

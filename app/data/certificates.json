@@ -1,0 +1,75 @@
+{
+  "title": "Medical Certificate Services",
+  "tagline": "Professional Medical Examination & Certification Services",
+  "description": "Contact the clinic in Perungudi about medical examinations and certification by a registered medical practitioner. The clinic can advise you about documentation for fitness, employment, education, driving licence, insurance and other purposes.",
+  "disclaimer": "All medical certificates are issued subject to medical examination, patient eligibility, applicable government regulations and the medical practitioner's authorization. Official birth and death registration certificates are issued by the relevant government registration authorities.",
+  "categories": [
+    {
+      "title": "General Medical Certificates",
+      "icon": "clipboard-list",
+      "description": "Ask what the doctor needs to assess a request for general health, medical leave or fitness documentation.",
+      "items": [
+        {"name": "General Medical Certificate"},
+        {"name": "Medical Fitness Certificate"},
+        {"name": "Medical Leave Certificate"},
+        {"name": "Sickness Certificate"},
+        {"name": "Return-to-Work Fitness Certificate"}
+      ]
+    },
+    {
+      "title": "Office & Employment Certificates",
+      "icon": "briefcase-medical",
+      "description": "If your employer has given you a form or a list of requirements, ask the clinic what to bring.",
+      "items": [
+        {"name": "Office Medical Certificate"},
+        {"name": "Employee Fitness Certificate"},
+        {"name": "Employment Medical Certificate"},
+        {"name": "Pre-Employment Medical Fitness Certificate"}
+      ]
+    },
+    {
+      "title": "School & Education Certificates",
+      "icon": "graduation-cap",
+      "description": "Ask about documentation requested by a school or college and whether an examination is needed.",
+      "items": [
+        {"name": "School Medical Certificate"},
+        {"name": "College Medical Certificate"},
+        {"name": "Student Medical Fitness Certificate"},
+        {"name": "Student Medical Leave Certificate"}
+      ]
+    },
+    {
+      "title": "Driving Licence Medical Certificates",
+      "icon": "car-front",
+      "description": "Check which medical form your licensing authority requires and ask the clinic about the next step.",
+      "items": [
+        {"name": "Two-Wheeler Driving Licence Medical Certificate"},
+        {"name": "Car Driving Licence Medical Certificate"},
+        {"name": "Applicable Driving Licence Medical Fitness Certificate"}
+      ]
+    },
+    {
+      "title": "Insurance & Life Certificates",
+      "icon": "shield-check",
+      "description": "Contact the clinic with the form or instructions you received from your insurer or requesting organisation.",
+      "items": [
+        {"name": "Life Certificate"},
+        {"name": "Life Insurance Medical Certificate"},
+        {"name": "Health Insurance Medical Certificate"},
+        {"name": "LIC Medical Certificate"},
+        {"name": "LIC Medical Examination"},
+        {"name": "Insurance-related Medical Fitness Certificate"}
+      ]
+    },
+    {
+      "title": "Birth & Death-related Medical Certification",
+      "icon": "file-text",
+      "description": "Ask whether the clinic can assist with supporting medical documentation in your circumstances.",
+      "items": [
+        {"name": "Birth-related Medical Certification"},
+        {"name": "Death-related Medical Certification"},
+        {"name": "Other Applicable Medical Certification"}
+      ]
+    }
+  ]
+}

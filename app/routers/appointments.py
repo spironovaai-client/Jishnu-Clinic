@@ -1,4 +1,3 @@
-from datetime import time
 from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
@@ -6,15 +5,12 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from ..content import BY_SLUG, CLINIC
+from ..content import BY_SLUG, CLINIC, WHATSAPP_NUMBER
 from ..core.security import check_csrf, csrf_token, form_data, rate_limit
 from ..database import session
 from ..presentation import page
 from ..schemas.appointment import AppointmentRequest, DEMO_DETAILS
-from ..schemas.consultation import (
-    CONSULTATION_WINDOWS, SLOT_SESSIONS, WHATSAPP_DISPLAY, WHATSAPP_NUMBER,
-    ConsultationRequest, clock_label,
-)
+from ..schemas.consultation import CONSULTATION_TIMES, WHATSAPP_DISPLAY, ConsultationRequest
 from ..services.appointment_service import SUCCESS, submit
 from ..services.notification_service import notify_clinic
 
@@ -41,8 +37,7 @@ CONSULTATION_FIELDS = {
     "full_name": FIELD_ERRORS["full_name"],
     "phone": FIELD_ERRORS["phone"],
     "preferred_date": FIELD_ERRORS["preferred_date"],
-    "preferred_session": "Choose a session that is still upcoming, or pick a later date.",
-    "preferred_time": "Choose a future time within your preferred session, or leave time optional.",
+    "preferred_time": "Choose a future time from the list, or leave time optional.",
     "consent": "Agree to share your details via WhatsApp to continue.",
 }
 
@@ -50,7 +45,7 @@ def consultation_page(request, *, values=None, errors=None, status=200):
     request.state.consultation_form = True
     return page(request, "consultation.html", path="/appointment", status_code=status,
                 page_title="Consultation Request", csrf=csrf_token(request), values=values or {},
-                errors=errors or {}, windows=CONSULTATION_WINDOWS, whatsapp_number=WHATSAPP_DISPLAY)
+                errors=errors or {}, consultation_times=CONSULTATION_TIMES, whatsapp_number=WHATSAPP_DISPLAY)
 
 @router.get("/appointment", include_in_schema=False)
 def appointment(request: Request, service: str = ""):
@@ -82,18 +77,13 @@ async def consultation_request(request: Request, db=Depends(session)):
         errors = {field: CONSULTATION_FIELDS[field] for item in error.errors() if (field := item["loc"][0]) in CONSULTATION_FIELDS}
         return consultation_page(request, errors=errors, values=values, status=422)
 
-    session = details.preferred_session
-    if session == "any" and details.preferred_time:
-        session = SLOT_SESSIONS[details.preferred_time]
-    session_name = CONSULTATION_WINDOWS[session]["name"] if session in CONSULTATION_WINDOWS else "No preference"
-    preferred_time = clock_label(time.fromisoformat(details.preferred_time)) if details.preferred_time else "Flexible"
+    preferred_time = CONSULTATION_TIMES.get(details.preferred_time, "Flexible")
     message = "\n".join((
         f"Hello {CLINIC['brand']}, I would like to request a consultation with {CLINIC['doctor']['name']}.",
         "",
         f"Patient name: {details.full_name}",
         f"Mobile number: {details.phone}",
         f"Preferred date: {details.preferred_date:%d %B %Y}",
-        f"Preferred session: {session_name}",
         f"Preferred time (IST): {preferred_time}",
         "",
         "Please confirm availability. Thank you.",

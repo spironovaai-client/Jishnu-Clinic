@@ -1,4 +1,5 @@
 import json
+import re
 from urllib.parse import quote
 
 from .config import ROOT
@@ -7,12 +8,22 @@ def read(name):
     return json.loads((ROOT / "app" / "data" / f"{name}.json").read_text(encoding="utf-8"))
 
 CLINIC = read("clinic")
+DOCTOR = CLINIC["doctor"]
+DOCTOR["designation"] = " & ".join(DOCTOR["designations"])
+CERTIFICATES = read("certificates")
+CARE_GROUPS = read("care_groups")
 SERVICES = read("services")
 BY_SLUG = {item["slug"]: item for item in SERVICES}
 DIAGNOSTICS = [item for item in SERVICES if item["category"] == "Diagnostics"]
-HOURS = CLINIC["hours"] or CLINIC["hours_enquiry"]
+OPEN_ALL_WEEK = CLINIC["availability"]["weekly_24_hours_confirmed"]
+HOURS = "Open 24 Hours · Monday to Sunday" if OPEN_ALL_WEEK else CLINIC["hours"] or CLINIC["hours_enquiry"]
 PHONE = CLINIC["phone"].replace(" ", "")
+WHATSAPP_NUMBER = re.sub(r"[^0-9]", "", CLINIC["consultation_booking"]["whatsapp_number"])
 DIRECTIONS = CLINIC["map_url"] or ("https://www.google.com/maps/search/?api=1&query=" + quote(CLINIC["address"]))
+
+def whatsapp_enquiry(message):
+    return f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(message)}"
+
 FAQS = [
     {**faq, "answer": faq["answer"].format(
         address=CLINIC["address"], phone=CLINIC["phone"], doctor=CLINIC["doctor"]["name"],

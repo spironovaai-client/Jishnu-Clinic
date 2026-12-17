@@ -25,10 +25,24 @@
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <div data-hero>{{ ui.label('Neighbourhood healthcare in ' + clinic.area, true) }}</div>
-      <h1><span class="hero-line"><span>Compassionate Care.</span></span><span class="hero-line"><span><em>Better Health.</em></span></span></h1>
-      <p class="hero-description" data-hero>Family physician consultations and diagnostic services in {{ clinic.location }}. Request a visit for yourself or your family.</p>
-      <div class="actions hero-actions"><span data-hero>{{ ui.button('Request Appointment', '/appointment', 'champagne') }}</span><span data-hero>{{ ui.button('Explore Services', '/services', 'light-outline', 'arrow-right') }}</span></div>
-      <a class="hero-call" data-hero href="tel:{{ phone }}"><span>{{ ui.icon('phone') }}</span> {{ clinic.phone }}</a>
+      <h1><span class="hero-line"><span>Comprehensive Healthcare</span></span> <span class="hero-line"><span><em>for You and Your Family</em></span></span></h1>
+      <p class="hero-doctor" data-hero><strong>{{ doctor.name }} – {{ doctor.qualifications | join(', ') }}</strong><br>{{ doctor.designation }}</p>
+      <p class="hero-description" data-hero>Compassionate care for general medical consultations, family healthcare, diagnostic ultrasound and medical certificate enquiries in {{ clinic.location }}.</p>
+      <ul class="hero-highlights" data-hero>
+        <li>{{ ui.icon('check') }}{{ doctor.experience }}</li>
+        <li>{{ ui.icon('check') }}{{ doctor.college }} Graduate</li>
+        <li>{{ ui.icon('check') }}<a href="/doctor#awards">Award-Recognized Physician</a></li>
+        <li>{{ ui.icon('check') }}{{ doctor.registration_title }}</li>
+        <li>{{ ui.icon('check') }}Medical Registration No. {{ doctor.registration_number }}</li>
+      </ul>
+      <div class="actions hero-actions" data-hero>
+        {{ ui.button('Book an Appointment', '/appointment', 'champagne') }}
+        {{ ui.button('Medical Certificate Enquiry', '/medical-certificates#certificate-enquiry', 'light-outline', 'clipboard-list') }}
+      </div>
+      <div class="hero-contact" data-hero>
+        <a class="hero-call" href="tel:{{ phone }}"><span>{{ ui.icon('phone') }}</span> Call Now</a>
+        <a class="hero-call" href="{{ general_whatsapp }}"><span>{{ ui.icon('message-circle') }}</span> WhatsApp Enquiry</a>
+      </div>
     </div>
     <div class="hero-visual">
       <div class="hero-frame" data-hero-image>
@@ -80,16 +94,28 @@
   <div class="wrap split doctor-split">
     <div class="section-copy" data-reveal>
       {{ ui.label('Meet Your Doctor') }}
-      <h2>Healthcare with <em class="editorial-emphasis">a Personal Touch.</em></h2>
-      <h3>{{ clinic.doctor.name }}</h3>
-      <p class="credential">{{ clinic.doctor.qualifications | join(' · ') }}</p>
-      <p class="doctor-role">{{ clinic.doctor.designation }}</p>
-      <p>{{ clinic.doctor.bio }}</p>
+      <h2>Meet <em class="editorial-emphasis">{{ doctor.name }}</em></h2>
+      <p>{{ doctor.name }} graduated from {{ doctor.college }} in {{ doctor.graduation_year }}. His approach to family healthcare includes prevention, early diagnosis and ongoing care.</p>
       <div class="actions">{{ ui.button('View Doctor Profile', '/doctor') }}{{ ui.button('Request a Consultation', '/appointment?service=general-physician', 'outline') }}</div>
     </div>
     {{ ui.doctor_art(clinic) }}
   </div>
 </section>
+
+<section class="section tinted" id="medical-certificates" aria-labelledby="home-certificate-heading"><div class="wrap">
+  <div class="certificate-panel info-card" data-reveal>
+    <div class="section-copy">
+      <span class="tile-icon">{{ ui.icon('clipboard-list') }}</span>
+      <h2 id="home-certificate-heading">{{ certificates.title }}</h2>
+      <p class="doctor-role">{{ certificates.tagline }}</p>
+      <p>{{ certificates.description }}</p>
+    </div>
+    <div class="actions">
+      {{ ui.button('Explore Medical Certificates', '/medical-certificates') }}
+      {{ ui.button('Certificate Enquiry on WhatsApp', certificate_whatsapp, 'outline', 'message-circle') }}
+    </div>
+  </div>
+</div></section>
 
 <section class="section">
   <div class="wrap">
@@ -147,7 +173,7 @@
     <div class="section-head" data-reveal><div>{{ ui.label('Planning Your Visit') }}<h2>Your Healthcare Journey, Made Simple.</h2></div></div>
     <ol class="journey" data-timeline>
       {% for title, text in [
-        ('Request an Appointment','Choose a service, preferred date and session.'),
+        ('Request an Appointment','Choose a service and your preferred visit date.'),
         ('Receive Clinic Confirmation','Wait for the clinic to confirm your request before visiting.'),
         ('Visit the Clinic','Bring any relevant reports or documents the clinic requests.'),
         ('Follow Your Doctor’s Advice','Ask about next steps or follow-up arrangements during your visit.')
@@ -208,5 +234,5 @@
 </div></section>
 
 {{ ui.cta(phone, clinic) }}
-<section class="section contact-section" id="hours"><div class="wrap"><div class="section-head" data-reveal><div>{{ ui.label('Contact & Directions') }}<h2>We're Here to Help.</h2></div></div>{{ ui.contact_card(clinic, phone, hours, directions, gallery) }}</div></section>
+<section class="section contact-section" id="hours"><div class="wrap"><div class="section-head" data-reveal><div>{{ ui.label('Contact & Directions') }}<h2>We're Here to Help.</h2></div></div>{{ ui.contact_card(clinic, phone, hours, directions, gallery, general_whatsapp) }}</div></section>
 {% endblock %}

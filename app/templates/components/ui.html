@@ -63,9 +63,9 @@
 {%- endmacro %}
 
 {% macro doctor_art(clinic) -%}
-<div class="doctor-art" data-reveal>
+<div class="doctor-art{% if clinic.doctor.portrait %} doctor-art-portrait{% endif %}" data-reveal>
   {% if clinic.doctor.portrait %}
-  <img src="/static/{{ clinic.doctor.portrait }}" width="700" height="700" loading="lazy" alt="{{ clinic.doctor.name }}">
+  <img src="/static/{{ clinic.doctor.portrait }}" width="{{ clinic.doctor.portrait_width }}" height="{{ clinic.doctor.portrait_height }}" loading="lazy" decoding="async" alt="Portrait of {{ clinic.doctor.name }}">
   {% else %}
   {{ pulse('doctor-pulse') }}
   <div class="doctor-monogram" aria-label="{{ clinic.doctor.name }} monogram">{{ clinic.doctor.initials }}</div>
@@ -91,14 +91,15 @@
 </dialog>
 {%- endmacro %}
 
-{% macro contact_card(clinic, phone, hours, directions, gallery) -%}
+{% macro contact_card(clinic, phone, hours, directions, gallery, whatsapp) -%}
 <div class="contact-layout" data-reveal>
   <div class="contact-card">
     <h3>{{ clinic.name }}</h3>
     <div class="contact-row">{{ icon('map-pin') }}<address>{{ clinic.address }}</address></div>
     <div class="contact-row">{{ icon('phone') }}<a href="tel:{{ phone }}">{{ clinic.phone }}</a></div>
-    <div class="contact-row">{{ icon('clock-3') }}<p>{{ hours }}</p></div>
-    <div class="actions">{{ button('Get Directions', directions, 'primary', 'navigation') }}{{ button('Call Now', 'tel:' + phone, 'outline', 'phone') }}</div>
+    {% if clinic.email %}<div class="contact-row">{{ icon('mail') }}<a href="mailto:{{ clinic.email }}">{{ clinic.email }}</a></div>{% endif %}
+    <div class="contact-row">{{ icon('clock-3') }}<p><strong>Clinic hours</strong><br>{{ hours }}</p></div>
+    <div class="actions">{{ button('Get Directions', directions, 'primary', 'navigation') }}{{ button('Call Now', 'tel:' + phone, 'outline', 'phone') }}{{ button('WhatsApp Enquiry', whatsapp, 'outline', 'message-circle') }}</div>
   </div>
   {% if clinic.map_embed_url %}
   <iframe class="location-visual" title="Map for {{ clinic.brand }}" width="640" height="405" src="{{ clinic.map_embed_url }}" loading="lazy" referrerpolicy="no-referrer"></iframe>

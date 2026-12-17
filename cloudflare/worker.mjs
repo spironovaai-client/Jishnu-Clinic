@@ -8,10 +8,7 @@ const messageDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC", day: "2-digit", month: "long", year: "numeric",
 });
 const formFields = Object.keys(site.formErrors);
-const slots = new Map(Object.entries(site.windows).flatMap(([session, window]) =>
-  window.times.map(([time, label]) => [time, { session, label }]),
-));
-const closingTime = Object.values(site.windows).map(window => window.end).sort().at(-1);
+const slots = new Map(Object.entries(site.consultationTimes));
 
 function formClock() {
   const parts = Object.fromEntries(clock.formatToParts(new Date()).map(({ type, value }) => [type, value]));
@@ -54,9 +51,9 @@ async function renderForm(env, url, token, dates, { errors = {}, values = {}, st
   for (const name of ["full_name", "phone", "preferred_date"]) {
     if (values[name]) form.on(`#${name}`, { element: element => element.setAttribute("value", values[name]) });
   }
-  for (const name of ["preferred_session", "preferred_time"]) {
-    if (values[name]) form.on(`#${name} option`, { element(element) {
-      if (element.getAttribute("value") === values[name]) element.setAttribute("selected", "");
+  if (values.preferred_time) {
+    form.on("#preferred_time option", { element(element) {
+      if (element.getAttribute("value") === values.preferred_time) element.setAttribute("selected", "");
     } });
   }
   if (values.consent === "true") {
@@ -109,13 +106,11 @@ async function readForm(request) {
 function validate(form, dates) {
   const values = Object.fromEntries(formFields.map(name => [name, form.get(name) || ""]));
   const errors = {};
-  const { full_name, phone, preferred_date, preferred_session, preferred_time, consent } = values;
+  const { full_name, phone, preferred_date, preferred_time, consent } = values;
   const name = full_name.trim().replace(/\s+/gu, " ");
   const digits = phone.replace(/[ ().-]/g, "");
   const day = new Date(`${preferred_date}T00:00:00Z`);
-  const session = Object.hasOwn(site.windows, preferred_session) ? site.windows[preferred_session] : null;
   const slot = slots.get(preferred_time);
-  const noPreference = preferred_session === "any";
   const sameDay = preferred_date === dates.today;
 
   if (Array.from(name).length < 2 || Array.from(name).length > 100 || /[<>\u0000-\u001f]/u.test(full_name)) errors.full_name = true;
@@ -124,8 +119,7 @@ function validate(form, dates) {
       day.toISOString().slice(0, 10) !== preferred_date || preferred_date < dates.today || preferred_date > dates.latest) {
     errors.preferred_date = true;
   }
-  if ((!session && !noPreference) || (sameDay && dates.time >= (session?.end || closingTime))) errors.preferred_session = true;
-  if (preferred_time && (!slot || (!noPreference && slot.session !== preferred_session) ||
+  if (preferred_time && (!slot ||
       (sameDay && `${preferred_time}:00` < dates.time))) errors.preferred_time = true;
   if (consent !== "true") errors.consent = true;
 
@@ -136,8 +130,7 @@ function validate(form, dates) {
     `Patient name: ${name}`,
     `Mobile number: +91${digits.slice(-10)}`,
     `Preferred date: ${messageDate.format(day)}`,
-    `Preferred session: ${session?.name || site.windows[slot?.session]?.name || "No preference"}`,
-    `Preferred time (IST): ${slot?.label || "Flexible"}`,
+    `Preferred time (IST): ${slot || "Flexible"}`,
     "",
     "Please confirm availability. Thank you.",
   ].join("\n");

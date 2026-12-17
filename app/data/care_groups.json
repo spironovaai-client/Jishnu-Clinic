@@ -1,0 +1,23 @@
+[
+  {
+    "title": "General & Family Healthcare",
+    "icon": "stethoscope",
+    "description": "Discuss everyday health concerns, review your general health and plan preventive care with a family physician.",
+    "items": ["General Health Check-ups", "Preventive Healthcare", "Routine Medical Consultation"],
+    "service": "general-physician"
+  },
+  {
+    "title": "Disease Management",
+    "icon": "activity",
+    "description": "Review ongoing health concerns, discuss follow-up and bring any relevant reports or medication lists.",
+    "items": ["Diabetes Management", "Hypertension Management", "Heart Health Consultation", "Skin-related Health Consultation", "Chronic Disease Management"],
+    "service": "general-physician"
+  },
+  {
+    "title": "Family Healthcare",
+    "icon": "heart-handshake",
+    "description": "Arrange a family physician visit for everyday health concerns at different stages of life.",
+    "items": ["Child Healthcare Consultation", "Women's General Healthcare", "Adult Healthcare", "Elderly Healthcare"],
+    "service": "family-physician"
+  }
+]

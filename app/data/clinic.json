@@ -13,17 +13,35 @@
   "address": "First Floor, No. 49, 1st Main Road, Phase 2, Thirumalai Nagar Annexe, Perungudi, Chennai, Tamil Nadu – 600096, India.",
   "postal_address": {"streetAddress": "First Floor, No. 49, 1st Main Road, Phase 2, Thirumalai Nagar Annexe, Perungudi", "addressLocality": "Chennai", "addressRegion": "Tamil Nadu", "postalCode": "600096", "addressCountry": "IN"},
   "phone": "+91 98842 39777",
-  "doctor": {"name": "Dr. H. Anand", "initials": "HA", "qualifications": ["MBBS", "FCIP", "FIS"], "designation": "Consultant Family Physician & Consultant Sonologist", "portrait": "", "bio": "Dr. H. Anand provides family physician consultations and sonology services at Jishnu Health Centre, Perungudi."},
+  "doctor": {
+    "name": "Dr. H. Anand",
+    "initials": "HA",
+    "qualifications": ["MBBS", "FCIP", "FIS"],
+    "designations": ["Consultant Family Physician", "Consultant Sonologist"],
+    "registration_title": "Registered Medical Practitioner",
+    "registration_number": "65446",
+    "experience": "27+ Years of Medical Experience",
+    "college": "Madras Medical College",
+    "graduation_year": 1998,
+    "portrait": "images/anand_doctor.jpeg",
+    "portrait_width": 900,
+    "portrait_height": 1600,
+    "research": "Dr. Anand has presented medical research papers on diabetes, hypertension, cardiovascular disease, skin conditions and paediatric health concerns.",
+    "approach": "His approach focuses on prevention, early diagnosis, treatment and ongoing support for people managing health conditions.",
+    "awards": [
+      {"title": "Johnson Gold Medal", "icon": "medal"},
+      {"title": "Tamil Nadu Government Best Doctor Award", "detail": "2012", "icon": "trophy"},
+      {"title": "Best Physician Award", "icon": "award"}
+    ]
+  },
   "consultation_booking": {
     "whatsapp_number": "+91 98842 39777",
-    "interval_minutes": 15,
-    "windows": {
-      "morning": {"start":"11:00", "end":"13:00"},
-      "evening": {"start":"18:00", "end":"21:00"}
-    }
+    "interval_minutes": 15
   },
   "hours": null,
   "hours_enquiry": "Please contact the clinic to confirm consultation and diagnostic service timings.",
+  "availability": {"weekly_24_hours_confirmed": true},
+  "organization_licence": {"description": "Medical Practitioner", "number": null, "verified": false},
   "rating": {"score": 4.6, "count": 87, "verified": false, "url": ""},
   "map_url": "",
   "map_embed_url": "",

@@ -1,17 +1,32 @@
 {% extends 'base.html' %}
 {% block content %}
-{{ ui.banner(crumbs, clinic.doctor.name, clinic.doctor.designation, 'Our Doctor') }}
+{{ ui.banner(crumbs, doctor.name, doctor.designation, 'About Doctor') }}
 <section class="section"><div class="wrap split doctor-split">
   {{ ui.doctor_art(clinic) }}
   <div class="section-copy" data-reveal>
-    <h2>Healthcare with a Personal Touch.</h2><p class="lead">{{ clinic.doctor.bio }}</p>
-    <h3>Qualifications</h3><ul class="qualifications">{% for item in clinic.doctor.qualifications %}<li>{{ item }}</li>{% endfor %}</ul>
+    <h2>About {{ doctor.name }}</h2>
+    <p class="lead">{{ doctor.name }} graduated with an MBBS from {{ doctor.college }} (MMC) in {{ doctor.graduation_year }}. He has more than 27 years of medical experience and provides family healthcare and sonology consultations in {{ clinic.location }}.</p>
+    <p>{{ doctor.approach }}</p>
+    <h3>Qualifications &amp; registration</h3>
+    <ul class="qualifications" aria-label="Medical qualifications">{% for item in doctor.qualifications %}<li>{{ item }}</li>{% endfor %}</ul>
+    <p>{{ doctor.registration_title }} · Medical Registration No. <strong>{{ doctor.registration_number }}</strong></p>
     <h3>Consultations &amp; sonology</h3><ul class="checklist">
       <li>{{ ui.icon('stethoscope') }}<a href="/services/general-physician">General physician consultations</a></li>
       <li>{{ ui.icon('heart-handshake') }}<a href="/services/family-physician">Family physician consultations</a></li>
       <li>{{ ui.icon('scan-line') }}<a href="/services/ultrasound">Sonology services</a></li>
     </ul>
     <div class="actions">{{ ui.button('Request a Consultation','/appointment?service=general-physician') }}{{ ui.button('Call the Clinic','tel:' + phone,'outline','phone') }}</div>
+  </div>
+</div></section>
+<section class="section tinted" id="awards" aria-labelledby="awards-heading"><div class="wrap">
+  <div class="section-head" data-reveal><div><h2 id="awards-heading">Awards &amp; Achievements</h2></div></div>
+  <div class="features">
+    {% for award in doctor.awards %}
+    <article data-reveal><span class="tile-icon">{{ ui.icon(award.icon) }}</span><h3>{{ award.title }}</h3>{% if award.detail %}<p>{{ award.detail }}</p>{% endif %}</article>
+    {% endfor %}
+    <article data-reveal><span class="tile-icon">{{ ui.icon('clipboard-list') }}</span><h3>Medical Research Presentations</h3><p>{{ doctor.research }}</p></article>
+    <article data-reveal><span class="tile-icon">{{ ui.icon('graduation-cap') }}</span><h3>{{ doctor.college }} Graduate</h3><p>{{ doctor.graduation_year }}</p></article>
+    <article data-reveal><span class="tile-icon">{{ ui.icon('stethoscope') }}</span><h3>{{ doctor.experience }}</h3></article>
   </div>
 </div></section>
 {% endblock %}

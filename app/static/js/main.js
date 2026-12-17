@@ -68,10 +68,8 @@ if (gallery.length && lightbox?.showModal) {
 const consultation = document.querySelector('[data-consultation]');
 if (consultation) {
   const date = consultation.elements.preferred_date;
-  const session = consultation.elements.preferred_session;
   const time = consultation.elements.preferred_time;
-  const placeholder = time.options[0].cloneNode(true);
-  const groups = [...time.querySelectorAll('optgroup')];
+  const options = [...time.options];
   const clinicClock = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -81,26 +79,13 @@ if (consultation) {
     const selectedTime = time.value;
     const now = Object.fromEntries(clinicClock.formatToParts(new Date()).map(({type, value}) => [type, value]));
     const dateIsToday = date.value === [now.year, now.month, now.day].join('-');
-    const selectedGroups = groups.filter(group => session.value === 'any' || group.dataset.session === session.value);
-    const availableGroups = selectedGroups.map(group => {
-      const copy = group.cloneNode(true);
-      if (dateIsToday) {
-        const minute = now.hour + ':' + now.minute;
-        for (const option of [...copy.children]) {
-          if (option.value <= minute) option.remove();
-        }
-      }
-      return copy;
-    }).filter(group => group.children.length > 0);
-    const firstOption = placeholder.cloneNode(true);
-    if (!session.value) firstOption.textContent = 'Select a session first';
-    time.replaceChildren(firstOption, ...availableGroups);
-    time.value = [...time.options].some(option => option.value === selectedTime) ? selectedTime : '';
-    time.disabled = !session.value;
+    const currentTime = now.hour + ':' + now.minute;
+    const available = dateIsToday ? options.filter(option => !option.value || option.value > currentTime) : options;
+    time.replaceChildren(...available);
+    time.value = available.some(option => option.value === selectedTime) ? selectedTime : '';
   };
 
   date.addEventListener('change', updateTimes);
-  session.addEventListener('change', updateTimes);
   window.addEventListener('pageshow', updateTimes);
   updateTimes();
 }

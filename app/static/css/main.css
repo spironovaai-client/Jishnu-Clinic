@@ -1,5 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: 105px; }
+@media (prefers-reduced-motion: no-preference) { html:has(:target) { scroll-behavior: smooth; } }
 body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font-body); font-size: 1rem; line-height: 1.65; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--teal-dark); text-underline-offset: .21em; }
@@ -38,7 +39,7 @@ svg { display: inline-block; }
 .skip-link { position: fixed; z-index: 50; inset: 10px auto auto 10px; padding: 10px 16px; background: var(--white); border: 2px solid var(--teal); border-radius: 8px; transform: translateY(-150%); }
 .skip-link:focus { transform: translateY(0); }
 main:focus { outline: none; }
-#diagnostics, #hours { scroll-margin-top: 16px; }
+#diagnostics, #hours, #awards, #certificate-enquiry, #medical-certificates { scroll-margin-top: 16px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .btn { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 48px; padding: 11px 17px; border: 1px solid transparent; border-radius: 10px; text-decoration: none; text-align: center; font: 750 .89rem/1.25 var(--font-heading); transition: background-color .2s, border-color .2s, color .2s, transform .2s, box-shadow .2s; }
 .btn > .icon { inline-size: 17px; block-size: 17px; }
@@ -176,6 +177,11 @@ main:focus { outline: none; }
 .services-dropdown a:hover { background: var(--mint); }
 .services-dropdown a > .icon { color: var(--teal-dark); }
 .services-dropdown .dropdown-all { justify-content: space-between; color: var(--teal-dark); background: var(--paper); }
+.main-nav > .nav-certificates { display: none; }
+@media (min-width: 1320px) {
+  .main-nav > .nav-certificates { display: inline-flex; }
+  .services-dropdown .dropdown-certificates { display: none; }
+}
 .mobile-nav, .mobile-actions { display: none; }
 .home-intro {
   position: fixed;
@@ -337,25 +343,42 @@ html:has(.home-intro[open]) { overflow: hidden; }
 }
 .hero-line { display: block; padding-bottom: .07em; }
 .hero-line > span { display: inline-block; }
+.hero-doctor { margin-top: 13px; color: var(--on-dark); }
+.hero-doctor strong { color: var(--champagne); }
 .hero-description {
-  max-width: 465px;
-  margin: 21px 0 28px;
+  max-width: 53ch;
+  margin: 12px 0 15px;
   color: var(--on-dark);
   font-size: clamp(.99rem,1.38vw,1.12rem);
   line-height: 1.75;
 }
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 21px;
+  padding: 0;
+  list-style: none;
+  color: var(--on-dark);
+  font-size: .83rem;
+  line-height: 1.5;
+}
+.hero-highlights li { display: flex; align-items: baseline; gap: 4px; }
+.hero-highlights .icon { flex: 0 0 14px; width: 14px; height: 14px; align-self: center; color: var(--champagne); }
+.hero-highlights a { color: inherit; text-underline-offset: .2em; }
 .hero-actions .btn { min-height: 54px; padding-inline: 19px; }
+.hero-contact { display: flex; flex-wrap: wrap; gap: 0 19px; margin-top: 11px; }
 .hero-call {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  margin-top: 19px;
   color: #eef5f0;
   font-size: .92rem;
   font-weight: 730;
   text-decoration: none;
 }
+.hero-copy :is(a, button):focus-visible { outline-color: var(--champagne); }
 .hero-call:hover { text-decoration: underline; }
 .hero-call > span { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #edcc9765; border-radius: 50%; color: var(--champagne); }
 .hero-call .icon { width: 15px; height: 15px; }

@@ -18,8 +18,9 @@ def service(request: Request, slug: str):
     if len(related) < 2:
         related.append(BY_SLUG["ultrasound"])
     return page(request, "service_detail.html", service=item, related=related, page_title=item["name"],
-                title=f'{item["name"]} in {CLINIC["area"]} | {CLINIC["brand"]}',
-                blurb=item["description"], crumbs=[("Home","/"),("Services","/services"),(item["name"],request.url.path)])
+                title=item.get("seo_title", f'{item["name"]} in {CLINIC["area"]} | {CLINIC["brand"]}'),
+                blurb=item.get("seo_description", item["description"]),
+                crumbs=[("Home", "/"), ("Medical Services", "/services"), (item["name"], request.url.path)])
 
 @router.get("/api/services")
 def services_api():

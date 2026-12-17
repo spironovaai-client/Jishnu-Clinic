@@ -12,9 +12,10 @@
 .clinic-graphic .pulse { position: absolute; bottom: 30px; width: 80%; color: #9de9dd86; }
 .doctor-section { background: linear-gradient(112deg, #f5efe3, #f2f6ef); border-block: 1px solid var(--line); }
 .doctor-art { width: 100%; min-width: 0; min-height: clamp(225px,31vw,330px); aspect-ratio: 1.36; color: var(--champagne); box-shadow: var(--shadow-raised); }
+.doctor-art-portrait { width: min(100%, 430px); aspect-ratio: 4 / 5; justify-self: center; }
 .doctor-art::before, .doctor-art::after { content: ''; position: absolute; z-index: -1; width: 85%; aspect-ratio: 1; border: 1px solid #edcc9740; border-radius: 50%; }
 .doctor-art::after { width: 74%; }
-.doctor-art > img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+.doctor-art > img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: center 15%; }
 .doctor-monogram { display: grid; place-items: center; width: 44%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #edcc9790; background: #102e39; box-shadow: 0 0 0 9px #edcc9710; font: italic 540 clamp(3.2rem, 10vw, 7.1rem)/1 var(--font-accent); letter-spacing: -.1em; padding-right: .09em; }
 .doctor-pulse { position: absolute; color: #edcc9770; width: 90%; z-index: -1; }
 .doctor-mark { position: absolute; right: 24px; bottom: 24px; background: var(--champagne); color: var(--midnight); border-radius: 50%; width: 49px; height: 49px; display: grid; place-items: center; }
@@ -85,6 +86,15 @@
 .features article:hover .tile-icon { transform: translateY(-3px); }
 .features h3, .features .card-title, .info-card h3 { margin: 14px 0 8px; }
 .info-card .text-link, .features .text-link { margin-top: 10px; }
+.card-checklist { margin-top: 13px; }
+.certificate-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 32px; }
+.certificate-panel .section-copy { flex: 1 1 32rem; max-width: 65ch; min-width: 0; }
+.certificate-panel .section-copy > * + * { margin-top: 9px; }
+.certificate-categories { margin-top: clamp(28px, 5vw, 58px); }
+.certificate-notice { display: flex; gap: 14px; align-items: flex-start; margin-top: 22px; }
+.certificate-notice .tile-icon { flex-shrink: 0; }
+.certificate-notice h2 { font-size: clamp(1.12rem, 1.7vw, 1.35rem); margin-bottom: 6px; }
+.clinic-licence { margin-top: 15px; }
 .journey { position: relative; isolation: isolate; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(14px,2.8vw,34px); list-style: none; }
 .journey::before, .journey::after { content: ''; position: absolute; z-index: -1; top: 22px; left: 0; right: 0; height: 2px; background: #c9dedf; }
 .journey::after { background: var(--teal); transform: scaleX(var(--progress, 1)); transform-origin: left; }
@@ -363,7 +373,6 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .consultation-form-heading p { font-size: .92rem; }
 .consultation-form-heading .tile-icon { border-radius: 50%; }
 .consultation-card .field small:not(.field-error) { color: var(--ink-soft); }
-.consultation-card .field select:disabled { background: var(--paper); color: var(--ink-soft); opacity: 1; }
 .consultation-card .field select { text-overflow: ellipsis; }
 .consultation-card .field label span { font-size: .76rem; }
 .consultation-consent {
@@ -389,23 +398,15 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .consultation-help .eyebrow { color: var(--champagne); }
 .consultation-help h2 { color: var(--white); font-size: clamp(1.65rem, 3vw, 2.45rem); margin-block: 8px 4px; }
 .consultation-help h3.consultation-hours-title { font-size: 1.03rem; margin: 24px 0 9px; }
-.consultation-hours-title span { margin-left: 6px; color: var(--champagne); font-size: .68rem; letter-spacing: .08em; }
-.consultation-hours { display: grid; gap: 7px; margin: 0; }
-.consultation-hours div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  column-gap: 12px;
+.consultation-help .consultation-hours {
   padding: 8px 11px;
   border: 1px solid #d6e8e34d;
   border-radius: 9px;
   color: var(--white);
   background: #ffffff0c;
   font-size: .86rem;
+  font-weight: 650;
 }
-.consultation-hours dt { color: var(--on-dark); }
-.consultation-hours dd { margin: 0; font-weight: 650; }
 .consultation-help .consultation-confirmation {
   display: flex;
   align-items: start;

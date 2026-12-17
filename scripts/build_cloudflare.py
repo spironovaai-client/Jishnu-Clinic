@@ -9,11 +9,11 @@ from urllib.parse import urlsplit
 from fastapi.testclient import TestClient
 
 from app.config import ROOT, Settings
-from app.content import CLINIC, SERVICES
+from app.content import CLINIC, SERVICES, WHATSAPP_NUMBER
 from app.main import create_app
 from app.presentation import PAGES
 from app.routers.appointments import CONSULTATION_FIELDS
-from app.schemas.consultation import CONSULTATION_WINDOWS, WHATSAPP_NUMBER
+from app.schemas.consultation import CONSULTATION_TIMES
 
 BUILD = ROOT / ".cloudflare-build"
 PREVIEW_ORIGIN = "https://cloudflare-preview.invalid"
@@ -101,7 +101,7 @@ def build():
         "whatsapp": WHATSAPP_NUMBER,
         "diagnosticSlugs": [item["slug"] for item in SERVICES if item["category"] == "Diagnostics"],
         "requestWindowDays": settings.request_window_days,
-        "windows": CONSULTATION_WINDOWS,
+        "consultationTimes": CONSULTATION_TIMES,
         "formErrors": CONSULTATION_FIELDS,
         "formHeaders": form_headers,
     }, default=lambda value: value.isoformat(), indent=2))

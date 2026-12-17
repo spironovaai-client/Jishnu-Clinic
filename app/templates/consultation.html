@@ -26,32 +26,17 @@
             <input id="phone" name="phone" type="tel" autocomplete="tel" value="{{ values.get('phone', '') }}" maxlength="40" required{% if errors.phone %} aria-invalid="true" aria-describedby="phone-error"{% endif %}>
             {{ hint(errors, 'phone') }}
           </div>
-          <div class="field full">
+          <div class="field">
             <label for="preferred_date">Preferred Consultation Date</label>
             <input id="preferred_date" name="preferred_date" type="date" value="{{ values.get('preferred_date', '') }}" min="{{ date_min }}" max="{{ date_max }}" required{% if errors.preferred_date %} aria-invalid="true" aria-describedby="preferred_date-error"{% endif %}>
             {{ hint(errors, 'preferred_date') }}
           </div>
           <div class="field">
-            <label for="preferred_session">Preferred Session</label>
-            <select id="preferred_session" name="preferred_session" required{% if errors.preferred_session %} aria-invalid="true" aria-describedby="preferred_session-error"{% endif %}>
-              <option value="">Select a session</option>
-              {% for key, window in windows.items() %}
-              <option value="{{ key }}"{% if values.get('preferred_session') == key %} selected{% endif %}>{{ window.name }} · {{ window.hours }}</option>
-              {% endfor %}
-              <option value="any"{% if values.get('preferred_session') == 'any' %} selected{% endif %}>No preference</option>
-            </select>
-            {{ hint(errors, 'preferred_session') }}
-          </div>
-          <div class="field">
             <label for="preferred_time">Preferred Consultation Time <span>Optional</span></label>
             <select id="preferred_time" name="preferred_time" aria-describedby="preferred-time-note{% if errors.preferred_time %} preferred_time-error{% endif %}"{% if errors.preferred_time %} aria-invalid="true"{% endif %}>
-              <option value="">Any available time</option>
-              {% for key, window in windows.items() %}
-              <optgroup label="{{ window.name }}" data-session="{{ key }}">
-                {% for value, label in window.times %}
-                <option value="{{ value }}"{% if values.get('preferred_time') == value %} selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-              </optgroup>
+              <option value="">No time preference</option>
+              {% for value, label in consultation_times.items() %}
+              <option value="{{ value }}"{% if values.get('preferred_time') == value %} selected{% endif %}>{{ label }}</option>
               {% endfor %}
             </select>
             <small id="preferred-time-note">All times are in IST.</small>
@@ -72,13 +57,9 @@
       <span class="tile-icon">{{ ui.icon('stethoscope') }}</span>
       {{ ui.label('Physician consultation', true) }}
       <h2 id="consultation-doctor">{{ clinic.doctor.name }}</h2>
-      <p>General Physician</p>
-      <h3 class="consultation-hours-title">Consultation hours <span>IST</span></h3>
-      <dl class="consultation-hours">
-        {% for window in windows.values() %}
-        <div><dt>{{ window.name }}</dt><dd>{{ window.hours }}</dd></div>
-        {% endfor %}
-      </dl>
+      <p>{{ clinic.doctor.designation }}</p>
+      <h3 class="consultation-hours-title">Clinic hours</h3>
+      <p class="consultation-hours">{{ hours }}</p>
       <p class="consultation-confirmation">{{ ui.icon('circle-check') }} Wait for the clinic to confirm your request before visiting.</p>
       <div class="consultation-phone"><span>Clinic WhatsApp</span><strong>{{ whatsapp_number }}</strong></div>
     </aside>

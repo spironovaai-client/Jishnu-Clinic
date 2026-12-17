@@ -30,9 +30,9 @@ Open http://127.0.0.1:8000. Development applies Alembic migrations at startup. F
 
 ## WhatsApp consultation requests
 
-The public **Request Appointment** link opens the consultation form at `/appointment`. Select a date and Morning, Evening, or No preference. The optional time menu offers 15-minute preferences within the selected hours in IST. The browser keeps separate form sessions. The form sends a POST to validate the details and then opens a WhatsApp draft. The visitor reviews it and taps **Send** before the clinic receives anything. The website does not retain those details in the appointment database or browser session. Diagnostic service links continue to use the original online form.
+The public **Request Appointment** link opens the consultation form at `/appointment`. Select a date and, optionally, a time in 15-minute increments throughout the day (IST). The clinic confirms the visit time. The browser keeps separate form sessions. The form sends a POST to validate the details and then opens a WhatsApp draft. The visitor reviews it and taps **Send** before the clinic receives anything. The website does not retain those details in the appointment database or browser session. Diagnostic service links continue to use the original online form.
 
-The recipient, hours and time interval are editable in `app/data/clinic.json` under `consultation_booking`. Restart the application after editing that file. To turn off consultation handoff, set `WHATSAPP_CONSULTATIONS_ENABLED=false`. See the [WhatsApp Click to Chat guide](https://faq.whatsapp.com/5913398998672934/).
+Set the recipient and time interval under `consultation_booking` in `app/data/clinic.json`. The `availability` setting controls the advertised clinic opening hours. Restart the application after editing that file. To turn off consultation handoff, set `WHATSAPP_CONSULTATIONS_ENABLED=false`. See the [WhatsApp Click to Chat guide](https://faq.whatsapp.com/5913398998672934/).
 
 ## Demonstrate appointments and administration
 
@@ -79,7 +79,7 @@ After changing CSS or JavaScript, run `python -m scripts.build_assets` with Node
 ## Data and integrations
 
 - Edit `app/data/clinic.json` for the clinic and doctor information, address, phone, public hours, ratings, map links, portrait path, logo assets and development credit. Set the hours only after clinic confirmation. An address-based Maps search is the default. Restart the app after changing the clinic data.
-- The portrait path is relative to `app/static/`. Add an approved portrait there and update the path in the clinic configuration. The default profile uses initials.
+- The portrait path is relative to `app/static/`. Update the path and dimensions in the clinic configuration when replacing the photo. Leaving the path empty shows the doctor's initials.
 - Configure a verified Google profile and map in the same file. Set `rating.verified` only after verifying the score and count. The production page otherwise hides the rating. Ratings are omitted from structured data.
 - Public JSON endpoints are `GET /health`, `GET /api/services`, and `POST /api/appointments`. For a JSON submission, first retrieve `GET /appointment` in the same session, carry its cookie and send the form CSRF token as `X-CSRF-Token`. Fields are `full_name`, `phone`, optional `email`, `service` (slug), `preferred_date` (ISO date), `preferred_session` (`morning`, `evening`, or `any`), and `consent` (boolean). The native browser form also supports submission without JavaScript.
 - The collection uses clinician-confirmed scheduling outside this site. Updating a dashboard status does not contact a patient. Clinic staff confirm visits using their approved workflow.
@@ -149,5 +149,7 @@ Use managed PostgreSQL encrypted backups or an encrypted export from `pg_dump -F
 Test recovery by restoring into an empty **isolated** database with `pg_restore --exit-on-error --no-owner --dbname=<restore-url> <backup-file>`, applying current migrations, running the retention job, and validating the site without allowing notifications. For a live restore, take a new backup of the running database, reconcile changes made after the backup, and switch the application only after validation. Do not place database dumps in the site’s static directory or repository.
 
 ### Clinic verification before publication
+
+Use the [clinic-owner verification checklist](CLINIC_VERIFICATION.md) for the doctor profile, clinic availability, ultrasound registration and certificate authorization before release.
 
 Confirm the public name, address, contact number, consultation and diagnostic hours, doctor qualifications and the services actually offered. Review the photos, logo and approved portrait. Confirm the Google Business Profile, rating and review count if displayed. Approve who handles appointment requests, how staff confirm them and how long records and backups are retained. The clinic should approve the privacy notice and terms against applicable Indian data protection requirements before collecting real patient information. See the [official Digital Personal Data Protection Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf).
